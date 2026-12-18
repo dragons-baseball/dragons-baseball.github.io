@@ -1,6 +1,6 @@
 // 오프라인에서도 열리도록 앱 파일을 기기에 저장해 둡니다.
 // 같은 사이트의 PlayBall AI 저장본은 건드리지 않고, 기록지(scorebook-) 저장본만 정리합니다.
-const CACHE = 'scorebook-v13';
+const CACHE = 'scorebook-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './team.jpg', './emblem.jpg'];
 
@@ -14,6 +14,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // 다른 앱(스피드건 등) 폴더는 건드리지 않음
+  if (new URL(req.url).pathname.startsWith('/speedgun/')) return;
   // 화면(index.html): 인터넷이 되면 최신 버전, 안 되면 저장본
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return r; })
