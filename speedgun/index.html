@@ -55,6 +55,7 @@ select,input[type=number],input[type=text]{background:#0c1528;border:1px solid v
 .unit{font-size:20px;color:var(--mut);font-weight:700}
 .pm{font-size:22px;color:#e2e8f0;font-weight:700;font-variant-numeric:tabular-nums}
 .sub{color:var(--mut);font-size:14px;min-height:1.4em;margin-top:2px}
+.pair{color:#f8fafc;font-size:15px}
 .qtag{display:inline-block;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
 .qtag.q2{background:#14532d;color:#bbf7d0}.qtag.q1{background:#713f12;color:#fef08a}.qtag.q0{background:#7f1d1d;color:#fecaca}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -98,6 +99,8 @@ dialog ul,dialog ol{padding-left:20px;margin:4px 0}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0}
 .chk input{width:22px;height:22px}
 .dlgbtn{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.warnbox{background:#3a2a07;border:1.5px solid var(--warn);border-radius:10px;padding:8px 10px;margin:8px 0;color:#fef3c7}
+.warnbox ul{margin:4px 0 0}
 .plist{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .plist li{display:flex;justify-content:space-between;align-items:center;background:#0c1528;border:1px solid var(--line);border-radius:9px;padding:4px 4px 4px 10px}
 </style>
@@ -139,8 +142,8 @@ dialog ul,dialog ol{padding-left:20px;margin:4px 0}
     <div class="chips" id="ptChips" aria-label="구종 태그"></div>
     <div class="stats">
       <div class="stat"><div class="k">개수</div><div class="v" id="sN">0</div></div>
-      <div class="stat"><div class="k">평균</div><div class="v" id="sAvg">-</div></div>
-      <div class="stat"><div class="k">최고</div><div class="v" id="sMax">-</div></div>
+      <div class="stat"><div class="k" id="kAvg">평균</div><div class="v" id="sAvg">-</div></div>
+      <div class="stat"><div class="k" id="kMax">최고</div><div class="v" id="sMax">-</div></div>
     </div>
     <div class="btns">
       <button id="bCal">거리 보정</button>
@@ -157,7 +160,7 @@ dialog ul,dialog ol{padding-left:20px;margin:4px 0}
 
 <dialog id="dlgSet">
   <h2>설정</h2>
-  <div class="f"><label>큰 숫자로 보여줄 값</label>
+  <div class="f" id="fMode"><label>큰 숫자로 보여줄 값</label>
     <div class="seg" id="segMode"><button data-v="release">릴리스 환산</button><button data-v="raw">중간 구간 평균</button></div>
     <small>두 값 모두 화면 안(투구판과 홈 사이 중간 구간)에서 잰 평균 속도로 계산해요. 릴리스 환산은 그 값에 공기 저항만큼을 더해 '손 떠난 직후' 속도(스피드건과 비슷)로 바꾼 추정값이에요.</small>
   </div>
@@ -193,23 +196,29 @@ dialog ul,dialog ol{padding-left:20px;margin:4px 0}
 
 <dialog id="dlgHelp">
   <h2>사용 안내</h2>
-  <h3 id="hSetup">1. 폰 놓기</h3>
+  <h3 id="hSetup">1. 카메라 위치</h3>
   <ul>
-    <li>폰을 <b>삼각대에 고정</b>하고 <b>가로</b>로 놓아요. 손으로 들면 안 돼요.</li>
-    <li>투구 라인(투구판→홈)에서 <b>옆으로 6~10m</b> 떨어져 라인과 <b>직각</b>으로 비춰요.</li>
-    <li>화면 가운데가 투구판과 홈 <b>중간쯤</b> 오게 해요. 던지는 선수·받는 선수는 화면 밖이거나 '측정 구역'에서 빼요.</li>
+    <li><b>측면 직각</b>: 투구 라인(투구판→홈)의 옆에서 라인과 직각으로 비춰요. 비스듬하면 속도가 틀어져요.</li>
+    <li><b>릴리스와 홈 사이 중간 지점</b>이 화면 가운데에 오게 해요.</li>
+    <li>라인에서 <b>6~10m</b> 떨어져요. 가까우면 공이 금방 화면을 벗어나고, 멀면 공이 작아져요.</li>
+    <li>폰 높이는 <b>공 높이(약 1.5m)</b>에 맞추고 수평으로 놓아요.</li>
+    <li><b>기본 렌즈(1배), 줌 없음</b>: 화면을 손가락으로 키우지 말고, 넓이는 폰 위치로 맞춰요.</li>
+    <li><b>역광 피하기</b>: 해가 화면 쪽에 있으면 공이 안 보여요. 해를 등지거나 옆에 두세요.</li>
+    <li><b>삼각대에 가로로 고정</b>해요. 던지는 선수·받는 선수는 화면 밖에 두거나 '측정 구역'에서 빼요.</li>
   </ul>
   <h3 id="hCal">2. 거리 보정</h3>
   <ul>
     <li>투구 라인 바로 아래(공이 지나가는 선과 같은 거리)에 표시 2개를 줄자로 잰 간격으로 놓고, <b>A = 투구판 쪽</b>, <b>B = 홈 쪽</b> 순서로 탭해요. 반대로 날아가는 공(되던지기)은 기록하지 않아요.</li>
-    <li><b>구간은 길수록 정확해요.</b> 3m 이상, 화면이 허락하면 5m 이상을 권해요.</li>
-    <li><b>공 높이에 맞춰 보정</b>하면 더 정확해요. 콘 위에 공을 올리거나 공 높이 막대를 쓰고, 바닥에 둘 때는 폰을 수평으로 맞춰요.</li>
-    <li><b>폰이 조금이라도 움직이면 다시 보정</b>해요. 화면이 크게 흔들리면 앱이 알려줘요.</li>
   </ul>
+  <div class="warnbox"><b>⚠ 보정 주의</b><ul>
+    <li><b>보정 구간은 길수록 정확해요.</b> 3m 이상, 화면이 허락하면 5m 이상을 권해요.</li>
+    <li><b>공 높이에 맞춰 보정</b>하세요. 콘 위에 공을 올리거나 공 높이 막대를 쓰고, 바닥에 둘 때는 폰을 수평으로 맞춰요.</li>
+    <li><b>폰이 조금이라도 움직이면 다시 보정</b>해요. 화면이 크게 흔들리면 앱이 알려줘요.</li>
+  </ul></div>
   <h3 id="hFps">3. 카메라 fps</h3>
   <ul>
     <li>화면 왼쪽 위 숫자가 지금 카메라가 1초에 찍는 장면 수예요.</li>
-    <li><b>최소 30fps, 권장 60fps 이상.</b> 30fps 미만이면 신뢰도 '낮음', 30~49fps면 최대 '보통'으로 표시해요.</li>
+    <li><b>최소 30fps, 권장 60fps 이상.</b> 30fps 미만이거나 공을 5프레임 미만으로 잡으면 신뢰도 '낮음', 30~49fps이거나 8프레임 미만이면 최대 '보통'으로 표시해요.</li>
     <li>밝은 곳일수록 fps가 잘 나와요. 아이폰 사파리는 보통 30fps, 안드로이드 크롬은 60fps가 되는 폰이 많아요.</li>
   </ul>
   <h3 id="hSlow">4. 슬로모션으로 더 정확하게</h3>
@@ -221,8 +230,8 @@ dialog ul,dialog ol{padding-left:20px;margin:4px 0}
   </ul>
   <h3>5. 숫자 읽는 법</h3>
   <ul>
-    <li><b>중간 구간 평균 추정 구속</b>: 화면 안 구간에서 잰 평균 속도예요.</li>
-    <li><b>릴리스 환산 추정 구속</b>: 위 값에 공기 저항만큼을 더해 손 떠난 직후 속도로 바꾼 값이에요. 스피드건 숫자와 비교할 때 써요.</li>
+    <li><b>중간 구간 평균 추정 구속</b>: 화면 안 구간에서 잰 평균 속도예요. 지금 크게 보이는 숫자예요.</li>
+    <li><b>릴리스 환산</b>: 위 값에 공기 저항만큼을 더해 손 떠난 직후 속도로 바꾼 값이에요. 레이더(스피드건)와 동시에 재서 맞는지 확인하기 전이라 '검증 전 추정'으로 함께 보여줘요.</li>
     <li>'약 78 km/h (±3)'은 실제 값이 대략 75~81 안에 있다는 뜻이에요.</li>
   </ul>
   <div class="dlgbtn"><button id="bHelpClose" class="pri">닫기</button></div>
@@ -266,13 +275,28 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* ===== 단위/표시 ===== */
 const conv=k=>cfg.unit==="mph"?k/1.609344:k;
 const uName=()=>cfg.unit==="mph"?"mph":"km/h";
-const shown=r=>conv(cfg.mode==="raw"?r.raw:r.rel);
-const other=r=>cfg.mode==="raw"?`릴리스 환산 약 ${Math.round(conv(r.rel))}`:`중간 구간 평균 약 ${Math.round(conv(r.raw))}`;
+/* ===== 표시 방식 — 여기 한 줄만 바꾸면 돼요 =====
+   false: 레이더(스피드건) 동시 비교 검증 전. 중간 구간 평균을 크게 보여주고,
+          '중간 구간 평균 ○○ → 릴리스 환산 약 ○○ (검증 전 추정)'을 함께 보여줘요.
+   true : 검증 끝. 릴리스 환산값을 크게 보여주고, 설정에서 중간 구간 평균으로 바꿀 수 있어요. */
+const RELEASE_VALIDATED=false;
+const bigMode=()=>RELEASE_VALIDATED?cfg.mode:"raw";
+const shown=r=>conv(bigMode()==="raw"?r.raw:r.rel);
+const other=r=>{const a=Math.round(conv(r.raw)),b=Math.round(conv(r.rel)),u=uName();
+  if(!RELEASE_VALIDATED)return`중간 구간 평균 ${a}${u} → 릴리스 환산 약 ${b}${u} (검증 전 추정)`;
+  return bigMode()==="raw"?`릴리스 환산 약 ${b}${u}`:`중간 구간 평균 약 ${a}${u}`};
 const errR=r=>Math.max(1,Math.round(conv(r.err)));
 const zoneTxt=r=>r.zone?`투구판에서 약 ${r.zone[0]}~${r.zone[1]}m 구간`:"중간 구간";
-function qual(err,v,fps){let q=err/v<=.035?2:err/v<=.06?1:0;if(!fps||fps<28)q=0;else if(fps<50)q=Math.min(q,1);return q}
-const qOf=r=>r.q!=null?r.q:qual(r.err,r.rel,r.fps||30);
-function lblHtml(){return cfg.mode==="raw"?"중간 구간 평균 추정 구속<small>투구판과 홈 사이, 화면 안 구간에서 잰 평균 속도</small>":"릴리스 환산 추정 구속<small>중간 구간 평균 + 공기 저항 보정 → 손 떠난 직후 어림값</small>"}
+// 신뢰도 표시(계산과 무관한 등급 붙이기): 오차 비율 + 카메라 fps + 사용 프레임 수
+const MIN_FPS=28,GOOD_FPS=50,MIN_N=5,GOOD_N=8;
+function qualWhy(err,v,fps,n){const e=err/v;let q=e<=.035?2:e<=.06?1:0;const w=[];if(q<2)w.push(q?"오차 다소 큼":"오차 큼");
+  if(!fps||fps<MIN_FPS){q=0;w.push(fps?"fps 부족":"fps 기록 없음")}else if(fps<GOOD_FPS&&q>1){q=1;w.push("60fps 미만")}
+  if(!n||n<MIN_N){q=0;w.push("프레임 부족")}else if(n<GOOD_N&&q>1){q=1;w.push("프레임 적음")}
+  return[q,w.join("·")]}
+const qual=(err,v,fps,n)=>qualWhy(err,v,fps,n)[0];
+const qOf=r=>qual(r.err,r.rel,r.fps,r.n);
+const qTag=r=>{const[q,w]=qualWhy(r.err,r.rel,r.fps,r.n);return`<span class="qtag q${q}">신뢰도 ${QN[q]}${w&&q<2?" · "+w:""}</span>`};
+function lblHtml(){if(!RELEASE_VALIDATED)return"중간 구간 평균 추정 구속<small>투구판과 홈 사이, 화면 안 구간에서 잰 평균 속도 · 릴리스 환산은 검증 전 추정</small>";return bigMode()==="raw"?"중간 구간 평균 추정 구속<small>투구판과 홈 사이, 화면 안 구간에서 잰 평균 속도</small>":"릴리스 환산 추정 구속<small>중간 구간 평균 + 공기 저항 보정 → 손 떠난 직후 어림값</small>"}
 function view(){const H=curHist();return cfg.player&&src!=="test"?H.filter(r=>r.player===cfg.player):H}
 function renderStats(){
   $("unit").textContent=uName();$("lbl").innerHTML=lblHtml();
@@ -280,13 +304,15 @@ function renderStats(){
   $("sN").textContent=v.length;
   $("sAvg").textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):"-";
   $("sMax").textContent=v.length?Math.round(Math.max(...v)):"-";
+  const kk=bigMode()==="raw"?" (중간 구간)":" (릴리스 환산)";$("kAvg").textContent="평균"+kk;$("kMax").textContent="최고"+kk;
   const pl=players.find(p=>p.id===cfg.player);
   $("histT").textContent=src==="test"?"체험 기록 (저장 안 됨)":`기록 · ${pl?pl.name:"전체"} (최근 순)`;
   $("bClear").textContent=pl&&src!=="test"?"이 선수 기록 지우기":"모두 지우기";
-  $("hist").innerHTML=V.length?V.slice().reverse().slice(0,100).map(r=>{const q=qOf(r),d=r.date?r.date.slice(5).replace("-","/"):"",tm=r.time||new Date(r.ts).toLocaleTimeString("ko-KR",{hour12:false});
-    return `<li data-id="${esc(r.id)}"><div class="hv">약 <b>${Math.round(shown(r))}</b> ${uName()} (±${errR(r)}) <span class="qtag q${q}">신뢰도 ${QN[q]}</span></div>
+  $("hist").innerHTML=V.length?V.slice().reverse().slice(0,100).map(r=>{const d=r.date?r.date.slice(5).replace("-","/"):"",tm=r.time||new Date(r.ts).toLocaleTimeString("ko-KR",{hour12:false});
+    return `<li data-id="${esc(r.id)}"><div class="hv">약 <b>${Math.round(shown(r))}</b> ${uName()} (±${errR(r)}) ${qTag(r)}</div>
 <div class="hm"><span>${r.pname?esc(r.pname):"선수 없음"}</span><button class="tag" data-act="tag" aria-label="구종 바꾸기">${esc(PTN[r.pitch]||"구종 없음")}</button><span>${esc(d)} ${esc(tm)}</span></div>
-<div class="hm">${other(r)} · ${zoneTxt(r)} · ${r.n}프레임 · ${r.fps?r.fps+"fps":"fps 기록 없음"}${r.calDist?` · 보정 ${(+r.calDist).toFixed(2)}m`:""}${r.src==="file"?" · 영상 파일":""}</div>
+<div class="hm"><span>${other(r)}</span></div>
+<div class="hm">${zoneTxt(r)} · 사용 ${r.n}프레임 · 카메라 ${r.fps?r.fps+"fps":"fps 기록 없음"} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}${r.src==="file"?" · 영상 파일":""}</div>
 <button class="del" data-act="del" aria-label="이 기록 지우기">×</button></li>`}).join(""):`<li class="empty" style="padding:10px">아직 기록이 없어요</li>`;
 }
 function showSpeed(rec){
@@ -294,8 +320,7 @@ function showSpeed(rec){
   if(!rec){$("spd").textContent="--";$("yak").hidden=true;$("pm").textContent="";return}
   const el=$("spd");el.textContent=Math.round(shown(rec));$("yak").hidden=false;$("pm").textContent=`(±${errR(rec)})`;
   el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
-  const q=qOf(rec);
-  $("sub").innerHTML=`${zoneTxt(rec)} · ${rec.n}프레임 · ${rec.fps?rec.fps+"fps":"fps ?"}${rec.calDist?` · 보정 ${(+rec.calDist).toFixed(2)}m`:""} · <span class="qtag q${q}">신뢰도 ${QN[q]}</span><br>${other(rec)} ${uName()}`;
+  $("sub").innerHTML=`<b class="pair">${other(rec)}</b><br>${qTag(rec)} · 사용 ${rec.n}프레임 · 카메라 ${rec.fps?rec.fps+"fps":"fps ?"} · 보정 ${rec.calDist?(+rec.calDist).toFixed(2)+"m":"?"}<br>${zoneTxt(rec)}`;
 }
 function setSub(t){$("sub").textContent=t}
 function latest(){const V=view();return V[V.length-1]||null}
@@ -337,6 +362,7 @@ async function startSrc(kind,file){
     if(!stream){console.warn(err);showErr(camErrMsg(err));return}
     track=stream.getVideoTracks()[0];
     try{const caps=track.getCapabilities?.(),st=track.getSettings();if(caps?.frameRate?.max&&caps.frameRate.max>(st.frameRate||0)+1)await track.applyConstraints({frameRate:{ideal:Math.min(caps.frameRate.max,120)}})}catch{}
+    try{const zc=track.getCapabilities?.().zoom;if(zc)await track.applyConstraints({advanced:[{zoom:Math.max(zc.min,1)}]})}catch{}  // 줌 없음(1배)
     vid.loop=false;vid.srcObject=stream;
   }else{
     vid.srcObject=null;vid.loop=true;vid.muted=true;
@@ -569,7 +595,7 @@ function commit(r,dir,P,s){
   const rec={id:"h"+d.getTime()+Math.random().toString(36).slice(2,6),ts:d.getTime(),date:dStr(d),time:tStr(d),
     player:src==="test"?"":pl?pl.id:"",pname:src==="test"?"":pl?pl.name:"",pitch:cfg.pitch||"",
     raw:+r.raw.toFixed(2),rel:+r.rel.toFixed(2),err:+r.err.toFixed(2),n:r.n,fps:r.fps,
-    calDist:cal.dist,calPx:Math.round(calPx()*SW/PW),zone:[+z[0].toFixed(1),+z[1].toFixed(1)],q:qual(r.err,r.rel,r.fps),src,dirChecked:!!exp};
+    calDist:cal.dist,calPx:Math.round(calPx()*SW/PW),zone:[+z[0].toFixed(1),+z[1].toFixed(1)],q:qual(r.err,r.rel,r.fps,r.n),src,dirChecked:!!exp};
   r.rid=rec.id;
   const H=curHist();H.push(rec);if(H.length>2000)H.shift();saveHist();
   showSpeed(rec);renderStats();beep();say(Math.round(shown(rec)));
@@ -609,7 +635,7 @@ function draw(t,dets){
   if(lastRes&&performance.now()<lastResShowUntil){
     const gc=lastRes.rev?"#94a3b8":"#22c55e";c.strokeStyle=gc;c.fillStyle=gc;c.lineWidth=3;c.beginPath();lastRes.pts.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
     lastRes.pts.forEach(p=>{const [x,y]=P(p[0],p[1]);c.beginPath();c.arc(x,y,3.5,0,7);c.fill()});
-    const [lx,ly]=P(lastRes.pts[lastRes.pts.length-1][0],lastRes.pts[lastRes.pts.length-1][1]);c.font="bold 18px system-ui";c.fillText(lastRes.rev?"반대 방향 · 기록 안 함":"약 "+Math.round(conv(cfg.mode==="raw"?lastRes.raw:lastRes.rel))+" "+uName(),Math.min(lx+8,r.bw-170),Math.max(ly-10,20));
+    const [lx,ly]=P(lastRes.pts[lastRes.pts.length-1][0],lastRes.pts[lastRes.pts.length-1][1]);c.font="bold 18px system-ui";c.fillText(lastRes.rev?"반대 방향 · 기록 안 함":"약 "+Math.round(conv(bigMode()==="raw"?lastRes.raw:lastRes.rel))+" "+uName(),Math.min(lx+8,r.bw-170),Math.max(ly-10,20));
   }
   // 돋보기(점 옮길 때)
   if(drag&&drag.loupe&&vid.videoWidth){
@@ -678,7 +704,7 @@ const endDrag=()=>{drag=null};ov.addEventListener("pointerup",endDrag);ov.addEve
 function openSet(){
   $("iP2C").value=cfg.p2c;$("iSens").value=cfg.sens;$("sensV").textContent=`(${cfg.sens}/5)`;$("iBeep").checked=cfg.beep;$("iVoice").checked=cfg.voice;$("iDbg").checked=cfg.dbg;
   const seg=(id,k)=>{const el=$(id);el.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===cfg[k]);b.onclick=()=>{cfg[k]=b.dataset.v;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));saveCfg();renderStats();showSpeed(latest())}})};
-  seg("segMode","mode");seg("segUnit","unit");
+  if($("segMode"))seg("segMode","mode");seg("segUnit","unit");
   $("dlgSet").showModal();
 }
 function openHelp(id){const d=$("dlgHelp");if(!d.open)d.showModal();if(id)$(id)?.scrollIntoView({block:"start"})}
@@ -702,7 +728,7 @@ $("iFile").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value
 /* ===== 선수 · 구종 ===== */
 function renderWho(){
   if(cfg.player&&!players.some(p=>p.id===cfg.player)){cfg.player="";saveCfg()}
-  $("pSel").innerHTML=`<option value="">선수 선택 안 함 (전체 기록 보기)</option>`+players.map(p=>`<option value="${esc(p.id)}"${p.id===cfg.player?" selected":""}>${esc(p.name)}</option>`).join("");
+  $("pSel").innerHTML=`<option value="">전체 선수</option>`+players.map(p=>`<option value="${esc(p.id)}"${p.id===cfg.player?" selected":""}>${esc(p.name)}</option>`).join("");
   $("ptChips").innerHTML=PT.map(([c,n])=>`<button data-pt="${c}" class="${cfg.pitch===c?"on":""}" aria-pressed="${cfg.pitch===c}">${n}</button>`).join("")+`<button data-pt="" class="${!cfg.pitch?"on":""}" aria-pressed="${!cfg.pitch}">구종 없음</button>`;
   $("plist").innerHTML=players.length?players.map(p=>`<li><span>${esc(p.name)}</span><button class="sm" data-pdel="${esc(p.id)}">삭제</button></li>`).join(""):`<li class="empty">등록한 선수가 없어요</li>`;
 }
@@ -730,7 +756,7 @@ $("bClear").onclick=()=>{const V=view();if(!V.length)return;const pl=players.fin
 
 /* ===== 내보내기 ===== */
 function csvText(){
-  const head=["선수","날짜","시각","구종","릴리스 환산 추정(km/h)","중간 구간 평균 추정(km/h)","오차(±km/h)","측정 구간(투구판에서 m)","사용 프레임 수","카메라 fps","보정 거리(m)","신뢰도","측정 방식"];
+  const head=["선수","날짜","시각","구종","릴리스 환산 추정(km/h)"+(RELEASE_VALIDATED?"":" 검증 전"),"중간 구간 평균 추정(km/h)","오차(±km/h)","측정 구간(투구판에서 m)","사용 프레임 수","카메라 fps","보정 거리(m)","신뢰도","측정 방식"];
   const q=v=>{const s=String(v??"");return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
   const rows=liveHist.map(r=>{const d=new Date(r.ts);return[r.pname||"",r.date||dStr(d),r.time||tStr(d),PTN[r.pitch]||"",r.rel.toFixed(1),r.raw.toFixed(1),r.err.toFixed(1),r.zone?r.zone.join("~"):"",r.n,r.fps??"",r.calDist??"",QN[qOf(r)],r.src==="file"?"영상 파일":"실시간 카메라"]});
   return "\ufeff"+[head,...rows].map(r=>r.map(q).join(",")).join("\n");
@@ -738,6 +764,7 @@ function csvText(){
 $("bCsv").onclick=()=>{if(!liveHist.length){toast("내보낼 기록이 없어요");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv;charset=utf-8"}));a.download=`speedgun-${dStr(new Date())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $("bCsvCopy").onclick=async()=>{if(!liveHist.length){toast("내보낼 기록이 없어요");return}try{await navigator.clipboard.writeText(csvText().slice(1));toast("CSV를 복사했어요")}catch{toast("복사하지 못했어요. 'CSV 파일 저장'을 써주세요")}};
 
+if(!RELEASE_VALIDATED)$("fMode").innerHTML=`<label>표시 방식</label><small>릴리스 환산은 레이더(스피드건) 동시 비교 검증 전이라, 중간 구간 평균을 크게 보여주고 환산값은 '검증 전 추정'으로 함께 보여줘요.</small>`;
 renderWho();renderStats();showSpeed(latest());
 if(!latest())setSub("카메라를 켜거나 '샘플로 체험'을 눌러보세요");
 </script>
