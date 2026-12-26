@@ -9,8 +9,8 @@
 <meta name="claude:search" content="Play Ball live baseball speed gun in Korean. A side-on phone camera tracks a throw between two marks and shows km/h at once. Players, pitch types, throw log, slow-motion files, radar gun comparison, big-number view. Dark navy with sky blue.">
 <style>
 /* 토큰: 색·반경·테두리는 여기서만 정해요 */
-:root{--bg:#0a101c;--panel:#131d33;--field:#0c1528;--btn:#1d2a48;--line:#33456b;--bd:#7d93c4;--txt:#f6f9fd;--mut:#d5deee;--acc:#5ccbff;--sel:#38bdf8;--onsel:#04121f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--danger:#dc2626;--note:#fde68a;--hero:#050a14;--r:12px;--tap:48px;color-scheme:dark}
-:root[data-theme=out]{--bg:#fff;--panel:#f3f6fb;--field:#fff;--btn:#fff;--line:#98a4b8;--bd:#4b5a75;--txt:#000;--mut:#263042;--acc:#075985;--warn:#92400e;--note:#5b2c02;--hero:#fff;color-scheme:light}
+:root{--bg:#0a101c;--panel:#131d33;--field:#0c1528;--btn:#1d2a48;--line:#33456b;--bd:#7d93c4;--txt:#f6f9fd;--mut:#d5deee;--acc:#5ccbff;--sel:#38bdf8;--onsel:#04121f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--danger:#dc2626;--ref:#94a3b8;--hero:#050a14;--r:12px;--tap:48px;color-scheme:dark}
+:root[data-theme=out]{--bg:#fff;--panel:#f3f6fb;--field:#fff;--btn:#fff;--line:#98a4b8;--bd:#4b5a75;--txt:#000;--mut:#263042;--acc:#075985;--warn:#92400e;--ref:#64748b;--hero:#fff;color-scheme:light}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word}
@@ -23,100 +23,88 @@ button:disabled{opacity:.45;border-style:dashed;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:active:not(:disabled){transform:scale(.98)}
 small{font-size:15px}
-#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#stage{position:relative;background:#000;flex:0 0 auto;height:min(52dvh,56.25vw);min-height:230px;overflow:hidden;touch-action:none}
-#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#ov{position:absolute;inset:0;width:100%;height:100%}
-#panel{flex:1 1 auto;overflow:auto;padding:10px 12px 20px;display:flex;flex-direction:column;gap:10px}
-#panel>*{flex-shrink:0}
-body.toasting #panel{padding-bottom:110px}
-/* 카메라를 켜기 전: 안내 높이만큼만 */
-body.idle #stage{height:auto;min-height:0;background:var(--panel);touch-action:auto;border-bottom:1px solid var(--line)}
+#app{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:relative;background:#000;height:min(46dvh,56.25vw);overflow:hidden;touch-action:none}
+#vid,#ov{position:absolute;inset:0;width:100%;height:100%}
+#vid{object-fit:contain}
+.badge{position:absolute;top:6px;left:6px;z-index:2;padding:4px 12px;background:rgba(5,10,20,.9);color:#f6f9fd;border:1.5px solid #8ea2cc;font-weight:700}
+.badge.q2{border-color:#4ade80;color:#4ade80}.badge.q1{border-color:#fbbf24;color:#fbbf24}.badge.q0{border-color:#f87171;color:#fca5a5}
+body.idle #stage{height:auto;min-height:min(46dvh,56.25vw);display:grid;place-items:center;touch-action:auto}
 body.idle #vid,body.idle #ov{display:none}
-#idle{padding:14px 12px 6px}
-#idle h1{font-size:22px;margin:0 0 2px}
-#idle p{margin:0 0 10px;color:var(--mut)}
-.ib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ib button{line-height:1.25;min-height:60px}
-.link{background:none;border:0;color:var(--acc);text-decoration:underline;padding:6px 0}
-/* 기록을 내려 볼 때: 영상은 작게, 결과 숫자만 얇게 */
-#mini{position:absolute;inset:0 0 0 128px;display:none;align-items:center;gap:8px;padding:0 12px;background:var(--panel);color:var(--txt);border:0;border-radius:0;width:calc(100% - 128px);text-align:left;font-size:16px}
-#mini b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
-body.mini #stage{height:64px;min-height:0}
-body.mini #stage>*{display:none}body.mini #stage>#vid{display:block;width:128px}body.mini #stage>#mini{display:flex}
-body.mini.idle #stage>#vid{display:none}body.mini.idle #mini{inset:0;width:100%}
+#idle{padding:14px;color:#d5deee;text-align:center;width:100%}
+#idle svg{display:block;margin:0 auto 6px;width:min(250px,70%)}
+.pane{overflow:auto;padding:12px 12px 20px;display:none;flex-direction:column;gap:10px}
+.pane>*{flex-shrink:0}
+[data-tab=M] #paneM,[data-tab=R] #paneR,[data-tab=S] #paneS{display:flex}
+#paneM{padding-bottom:8px}
+[data-tab=R] #stage,[data-tab=S] #stage,[data-tab=R] #dock,[data-tab=S] #dock,.editing #dock,.editing #res,.editing #ptD{display:none!important}
+[data-tab=R] #app,[data-tab=S] #app{grid-template-rows:minmax(0,1fr) auto}
+#dock{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;padding:8px 12px}
+#dock button{min-height:60px}#bMain{font-size:19px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--panel)}
+#tabs button{border:0;border-radius:0;background:none;min-height:56px;border-top:3px solid transparent;color:var(--mut)}
+#tabs button[aria-selected=true]{color:var(--acc);border-top-color:var(--acc);font-weight:700}
 @media (orientation:landscape) and (min-width:640px){
-  #app{flex-direction:row}
-  #stage,body.idle #stage{flex:1 1 auto;height:auto}
-  body.idle #stage{display:flex;align-items:center;border:0}#idle{width:100%;max-width:560px;margin:auto}
-  #panel{flex:0 0 360px;border-left:1px solid var(--line)}
+  [data-tab=M] #app{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) 340px}
+  [data-tab=M] #stage{grid-row:1/4;height:auto;min-height:0}[data-tab=M] #tabs,[data-tab=M] #dock,[data-tab=M] #paneM{grid-column:2}
+  #dock{padding:4px 12px}#dock button{min-height:54px}#tabs button{min-height:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* 영상 위 표시는 어떤 테마에서도 어두운 바탕 */
-.badge,#srcChip>*,#rot{background:rgba(5,10,20,.9);color:#f6f9fd;border:1.5px solid #8ea2cc;border-radius:var(--r);font-size:15px;font-weight:700}
-.badge{position:absolute;top:6px;left:6px;z-index:2;padding:4px 10px}
-.badge.q2{border-color:#4ade80;color:#4ade80}.badge.q1{border-color:#fbbf24;color:#fbbf24}.badge.q0{border-color:#f87171;color:#fca5a5}
-#srcChip{position:absolute;top:6px;right:6px;z-index:2;display:flex;gap:6px;align-items:center}
-#srcChip button.pri{background:#38bdf8;color:#04121f}
-#rot{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:2;max-width:calc(100% - 12px);color:#fde68a;border-color:#fbbf24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.err{color:#fff;background:#8b1a1a;border-radius:var(--r);padding:10px 12px;white-space:pre-line}
-.testban{border-left:4px solid var(--warn);background:var(--panel);border-radius:var(--r);padding:0 12px;color:var(--note);font-size:15px}
+.err{color:#fff;background:#8b1a1a;border-radius:var(--r);padding:10px 12px;white-space:pre-line;text-align:left}
 summary{min-height:var(--tap);display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;border-radius:var(--r)}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:auto}
 details[open]>summary::after{transform:rotate(-135deg)}
-.testban p{margin:0 0 10px}
-/* 결과 */
-.gunbox{background:var(--hero);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px 2px;text-align:center}
-.lbl{font-size:15px;font-weight:700;color:var(--acc)}
-.gun{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap}
-.yak{font-size:22px;color:var(--mut);font-weight:700}
-.spd{font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(58px,17vw,96px);letter-spacing:-2px;line-height:1.02;color:var(--txt)}
-.spd.ref{color:var(--mut);opacity:.8}
-.spd.wait{font-size:26px;letter-spacing:0;line-height:1.5;font-weight:700}
+/* 결과: 숫자 하나와 상태 한 줄 */
+#res{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;padding:6px 0;width:100%}
+#res:active{transform:none}
+.gun{display:flex;align-items:baseline;justify-content:center;gap:8px;max-width:100%}
+.spd{font-variant-numeric:tabular-nums;font-weight:800;font-size:var(--big);letter-spacing:-.03em;line-height:1;color:var(--txt)}
+#res{--big:clamp(92px,min(35vw,22dvh),190px)}
+.spd.ref{font-size:calc(var(--big)/2);color:var(--ref)}.spd.ref+.unit{color:var(--ref);font-size:17px}
+.spd.wait{font-size:32px;letter-spacing:0;line-height:1.5;font-weight:700}
 .spd.flash{animation:fl .6s ease-out}
-@keyframes fl{0%{color:var(--acc);transform:scale(1.06)}100%{transform:scale(1)}}
-.unit{font-size:20px;color:var(--mut);font-weight:700}
-.pm{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
-.qtag,.pt{display:inline-block;border-radius:6px;padding:2px 9px;font-size:15px;font-weight:700}
-.qtag.q2{background:#14532d;color:#bbf7d0}.qtag.q1{background:#713f12;color:#fef08a}.qtag.q0{background:#7f1d1d;color:#fee2e2}.qtag.qr{background:var(--btn);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--bd)}
-.pt{background:var(--sel);color:var(--onsel)}
-.why,.sub,.basis{color:var(--mut);font-size:15px;margin-top:4px}
-#more{text-align:left;font-size:15px;color:var(--mut);border-top:1px solid var(--line);margin-top:8px}
-#more p{margin:0 0 6px}#more>div{padding-bottom:6px}
-/* 선수·구종 */
+@keyframes fl{0%{color:var(--acc);transform:scale(1.05)}100%{transform:scale(1)}}
+.unit{font-size:24px;color:var(--mut);font-weight:700}
+.stat1{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:700;line-height:1.7}
+.stat1 .n{font-weight:400;color:var(--mut);font-size:16px}
+.qtag{display:inline-block;border-radius:6px;padding:0 9px;font-size:inherit;font-weight:700}
+.qtag.q2{background:#14532d;color:#bbf7d0}.qtag.q1{background:#713f12;color:#fef08a}.qtag.q0{background:#7f1d1d;color:#fee2e2}.qtag.qr{background:var(--btn);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--bd)}
+.fold{border:1.5px solid var(--bd);border-radius:var(--r);padding:0 12px;background:var(--panel)}
+.fold>summary{min-height:var(--tap)}.fold>div{padding-bottom:12px}.fold p{margin:0 0 8px;color:var(--mut)}
+#info{display:grid;gap:8px}#info>p{margin:0}
+.note{color:var(--mut);font-size:15px}
+/* 설정 목록 */
+.menu{display:grid;gap:8px}.menu button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.menu button small{color:var(--mut);flex:none}.menu button.on small{color:inherit}
+.pane h2{margin:10px 0 0;font-size:18px}.pane h2:first-child{margin-top:0}
 .who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .who select{width:100%}
-#auto{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
-#auto i{flex:none;width:46px;height:26px;border-radius:13px;border:2px solid currentColor;position:relative}
-#auto i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:currentColor}
-#auto[aria-checked=true] i::after{left:23px}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;text-align:center}
 .stat .k,#statNote{font-size:15px;color:var(--mut)}.stat .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
-.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* 기록 */
-.histhead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #hist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px 0 10px}
-.hr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
 .hv{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.hv b{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
-.hv .qtag{padding:0 7px}
+.hv .qtag{padding:0 7px;font-size:15px}.hv b.ref{font-size:17px;color:var(--ref)}.pk{width:var(--tap);height:var(--tap);display:grid;place-items:center}.pk input{width:28px;height:28px;margin:0;accent-color:var(--sel)}.picking #hist li{border-color:var(--bd)}
 .hr button{font-size:15px;white-space:nowrap}.del{width:var(--tap);padding:0}
 #hist summary{font-size:15px;color:var(--mut)}#hist summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd{font-size:15px;color:var(--mut);padding-bottom:10px}.hd p{margin:0 0 4px}
 .rad{display:grid;gap:4px;margin-top:6px;color:var(--txt)}.rad input{width:150px}
 .cmp{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:15px;color:var(--mut)}.cmp b{color:var(--txt);font-size:17px;font-variant-numeric:tabular-nums}
-#newB{position:sticky;top:0;z-index:3}
 #hist .empty,.empty{color:var(--mut);font-size:15px;text-align:center;padding:12px}
 .status{color:var(--mut);font-size:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}.status span{white-space:nowrap}
 #bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--field);border:1.5px solid var(--warn);border-radius:var(--r);padding:10px}
 #bar .t{flex:1 1 100%;font-weight:700}
 #bar ul{flex:1 1 100%;margin:0;padding-left:18px;font-size:15px;color:var(--mut)}
 #bar input{width:92px}
-#toast{position:fixed;left:12px;right:12px;margin:auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:fit-content;min-width:min(300px,calc(100vw - 24px));max-width:min(520px,calc(100vw - 24px));background:var(--panel);color:var(--txt);border:1.5px solid var(--bd);border-radius:var(--r);padding:10px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#toast{position:fixed;left:12px;right:12px;margin:auto;bottom:calc(68px + env(safe-area-inset-bottom));z-index:20;width:fit-content;min-width:min(300px,calc(100vw - 24px));max-width:min(520px,calc(100vw - 24px));background:var(--panel);color:var(--txt);border:1.5px solid var(--bd);border-radius:var(--r);padding:10px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+[data-tab=M]:not(.editing)>#toast{bottom:calc(144px + env(safe-area-inset-bottom))}dialog>#toast{bottom:16px}
+.toasting .pane{padding-bottom:100px}
 #toast span{flex:1 1 auto}#toast button{flex:0 0 auto;min-width:92px;white-space:nowrap}
 /* 시트 */
 dialog{background:var(--panel);color:var(--txt);border:1.5px solid var(--bd);border-radius:var(--r);padding:0;width:min(520px,94vw);max-height:88dvh;overflow:hidden}
@@ -150,82 +138,57 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bor
 /* 크게 보기 */
 #farX{display:none}
 body.far #farX{display:block;position:fixed;z-index:9;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
-body.far #panel{overflow:hidden}body.far #panel>*:not(.gunbox),body.far #more,body.far #basis,body.far #sub,body.far #srcChip,body.far #rot,body.far .yak,body.far .pm{display:none!important}
-body.far .gunbox{flex:1;display:flex;flex-direction:column;justify-content:center;border:0}
-body.far .spd:not(.wait){font-size:clamp(120px,46vw,300px)}body.far .pt,body.far .qtag{font-size:26px}
-@media (orientation:landscape){body.far #app{flex-direction:row}body.far #stage{flex:1 1 30%;height:auto;min-height:0}body.far #panel{flex:0 0 62%;border:0}body.far .spd:not(.wait){font-size:min(34vw,62vh)}}
+body.far #dock,body.far #tabs,body.far #ptD,body.far #bar{display:none!important}
+body.far #res{--big:min(46vw,38dvh)}body.far .stat1{font-size:26px}body.far .unit{font-size:34px}
+@media (orientation:landscape){body.far #app{grid-template:minmax(0,1fr)/30vw minmax(0,1fr)!important}body.far #stage{grid-row:1!important;height:auto}body.far #res{--big:min(30vw,62dvh)}}
 </style>
 </head>
-<body class="idle">
+<body class="idle" data-tab="M">
 <div id="app">
   <section id="stage">
     <video id="vid" playsinline muted autoplay></video>
     <canvas id="ov"></canvas>
-    <button id="fpsB" class="badge" hidden>-- fps</button>
-    <div id="srcChip" hidden></div>
-    <button id="rot" hidden></button>
-    <button id="mini" aria-label="맨 위로 올라가 영상 보기"></button>
+    <button id="fpsB" class="badge" hidden></button>
     <div id="idle">
-      <h1>⚾ Play Ball 스피드건</h1>
-      <p>카메라를 켜두면 공이 지나갈 때마다 바로 구속을 보여줘요.</p>
-      <div class="ib">
-        <button class="pri" id="bStart">카메라 켜기</button>
-        <button id="bTest">샘플로 체험</button>
-        <button id="bFile">영상 파일<br><small>슬로모션</small></button>
-      </div>
-      <button class="link" id="bHelp">설치 · 보정 · 사용 안내</button>
+      <div id="idleMsg"><svg viewBox="0 0 250 84" aria-hidden="true" fill="none" stroke="#8ea2cc" stroke-width="2"><path d="M18 26H232" stroke-dasharray="6 6"/><path d="M80 8V44M170 8V44" stroke="#4ade80"/><circle cx="125" cy="26" r="7" fill="#f6f9fd" stroke="none"/><rect x="104" y="62" width="42" height="16" rx="4"/><path d="M125 58V40" stroke="#38bdf8"/></svg>폰을 공이 지나갈 길 옆에 가로로 세워주세요</div>
+      <div class="err" id="startErr" role="alert" hidden></div>
     </div>
   </section>
-  <section id="panel">
-    <div class="err" id="startErr" role="alert" hidden></div>
+  <main id="paneM" class="pane" role="tabpanel" aria-labelledby="tM">
     <div id="bar" hidden></div>
-    <details id="testBan" class="testban" hidden><summary>합성 영상 체험 중 · 기록은 저장되지 않아요</summary>
-      <p>실제 공 속도는 순서대로 60, 75, 90, 105, 48km/h예요. 공기 저항이 없는 영상이라 중간 구간 평균과 비교하세요. 한 바퀴 돌면 멈춰요.</p></details>
-    <div class="gunbox" aria-live="polite">
-      <div class="lbl" id="lbl"></div>
-      <div class="gun"><span class="yak" id="yak" hidden>약</span><span class="spd wait" id="spd">측정 대기</span><span class="unit" id="unit" hidden>km/h</span></div>
-      <div class="pm" id="pm"></div>
-      <div class="tags" id="tags"></div>
-      <div class="why" id="why" hidden></div>
-      <div class="sub" id="sub"></div>
-      <div class="basis" id="basis" hidden></div>
-      <details id="more" hidden><summary>릴리스 환산과 측정 정보</summary><div id="moreB"></div></details>
-    </div>
+    <button id="res" aria-label="측정 결과 자세히 보기"><span class="gun" aria-live="polite"><span class="spd wait" id="spd">측정 대기</span><span class="unit" id="unit" hidden>km/h</span></span><span class="stat1" id="sub"></span></button>
+    <details class="fold" id="ptD"><summary><span id="ptS">구종: 자동 추정</span></summary><div><div class="chips" id="ptChips" role="group" aria-label="던질 구종"></div></div></details>
+  </main>
+  <main id="paneR" class="pane" role="tabpanel" aria-labelledby="tR">
     <div class="who">
-      <select id="pSel" aria-label="선수 선택"></select>
+      <select id="pSel" aria-label="선수별로 보기"></select>
       <button id="bPlayers">선수 관리</button>
     </div>
-    <div class="why" id="whoNote" hidden>체험 기록에는 선수가 붙지 않아요. 고른 선수는 카메라로 잴 때부터 기록돼요.</div>
-    <button id="auto" role="switch"><span>구종 자동 추정</span><i aria-hidden="true"></i></button>
-    <div class="chips" id="ptChips" role="group" aria-label="던질 구종 직접 고르기"></div>
-    <div class="btns">
-      <button id="bCal">거리 보정</button>
-      <button id="bRoi">측정 구역</button>
-      <button id="bSet">설정</button>
-      <button id="bFar" style="grid-column:span 2">크게 보기</button>
-      <button id="bOut" aria-pressed="false">야외 모드</button>
-    </div>
+    <div class="note" id="whoNote" hidden>체험 기록이에요. 선수가 붙지 않고 저장되지 않아요.</div>
     <div class="stats">
       <div class="stat"><div class="k">개수</div><div class="v" id="sN">0</div></div>
       <div class="stat"><div class="k">평균</div><div class="v" id="sAvg">-</div></div>
       <div class="stat"><div class="k">최고</div><div class="v" id="sMax">-</div></div>
     </div>
     <div id="statNote"></div>
-    <div id="cmp" class="cmp" hidden></div>
-    <div id="pcmp" class="cmp" hidden></div>
-    <div class="histhead"><span id="histT">기록</span><button id="bClear" disabled>모두 지우기</button></div>
-    <button id="newB" class="pri" hidden></button>
+    <div class="tools"><button id="bPick" disabled>구종 변경</button><button id="bClear" disabled>모두 지우기</button></div>
+    <div id="pickBar" class="tools" hidden><button id="bPickOk" class="pri" disabled>기록을 고르세요</button><button id="bPickNo">취소</button></div>
+    <details class="fold" id="cmpD" hidden><summary>정확도 비교</summary><div><div id="cmp" hidden></div><div id="pcmp" hidden></div></div></details>
     <ol id="hist"></ol>
-    <div class="status" id="status"></div>
-  </section>
-</div>
-<input type="file" id="iFile" accept="video/*" hidden>
-<button id="farX">닫기</button>
-<div id="toast" hidden role="status"></div>
-
-<dialog id="dlgSet">
-  <h2>설정</h2>
-  <p class="cmp" style="margin:0 0 14px">바꾼 값은 <b>새로 재는 공부터</b> 적용돼요. 이미 잰 구속은 다시 계산하지 않아요. 기존 기록에도 바로 반영되는 항목은 따로 적어 뒀어요.</p>
+  </main>
+  <main id="paneS" class="pane" role="tabpanel" aria-labelledby="tS">
+    <h2>설치</h2>
+    <div class="menu">
+      <button id="bCal">거리 보정<small id="calS"></small></button>
+      <button id="bRoi">측정 구역</button>
+      <button id="bFar">크게 보기</button>
+      <button id="bOut" aria-pressed="false">야외 모드<small id="outS">꺼짐</small></button>
+      <button id="bHelp">사용 안내</button>
+      <button id="bFile">슬로모션 영상 불러오기</button>
+    </div>
+    <div id="slowHome"><div class="f" id="slowBox" hidden><label for="slowSel">영상 배속</label><select id="slowSel"><option value="1">1배 (일반)</option><option value="2">2배</option><option value="4">4배 (120fps)</option><option value="8">8배 (240fps)</option></select></div></div>
+    <h2>측정 설정</h2>
+  <p class="note" style="margin:0">바꾼 값은 <b>새로 재는 공부터</b> 적용돼요. 이미 잰 구속은 다시 계산하지 않아요. 기존 기록에도 바로 반영되는 항목은 따로 적어 뒀어요.</p>
   <div class="f" id="fMode"><label>큰 숫자로 보여줄 값</label>
     <div class="seg" id="segMode"><button data-v="release">릴리스 환산</button><button data-v="raw">중간 구간 평균</button></div>
     <small>두 값 모두 화면 안(투구판과 홈 사이 중간 구간)에서 잰 평균 속도로 계산해요. 릴리스 환산은 그 값에 공기 저항만큼을 더해 '손 떠난 직후' 속도(스피드건과 비슷)로 바꾼 추정값이에요.</small>
@@ -251,8 +214,23 @@ body.far .spd:not(.wait){font-size:clamp(120px,46vw,300px)}body.far .pt,body.far
     <small>선수·날짜·시각·구종이 함께 들어 있어 Play Ball AI 폼 분석 기록과 같은 날·같은 선수로 맞춰 볼 수 있어요.</small>
     <div class="dlgbtn"><button id="bCsv">CSV 파일 저장</button><button id="bCsvCopy">CSV 복사</button></div>
   </div>
-  <div class="dlgbtn"><button id="bHelp2">사용 안내 보기</button></div>
-</dialog>
+  
+
+    <h2>분석 정보</h2>
+    <div class="status" id="status" style="justify-content:flex-start"><span>측정을 시작하면 표시돼요</span></div>
+  </main>
+  <div id="dock"><button class="pri" id="bMain">카메라 시작</button><button id="bSub">샘플 체험</button></div>
+  <nav id="tabs" role="tablist"><button role="tab" id="tM" data-t="M">측정</button><button role="tab" id="tR" data-t="R">기록</button><button role="tab" id="tS" data-t="S">설정</button></nav>
+</div>
+<input type="file" id="iFile" accept="video/*" hidden>
+<button id="farX">닫기</button>
+<div id="toast" hidden role="status"></div>
+
+
+
+<dialog id="dlgInfo"><h2>측정 결과</h2><div id="info"></div></dialog>
+
+<dialog id="dlgWho"><h2>누가 던지나요?</h2><div class="menu" id="whoList"></div></dialog>
 
 <dialog id="dlgPitch"><h2>구종 바꾸기</h2><div id="pmenu"></div></dialog>
 
@@ -287,22 +265,22 @@ body.far .spd:not(.wait){font-size:clamp(120px,46vw,300px)}body.far .pt,body.far
   </ul></div>
   <h3 id="hFps">3. 카메라 fps</h3>
   <ul>
-    <li>화면 왼쪽 위 숫자가 <b>지금</b> 카메라가 1초에 찍는 장면 수예요. 기록에는 공을 잡은 순간의 fps가 남아서 둘이 다를 수 있어요.</li>
+    <li>화면 왼쪽 위 <b>측정 fps</b>는 앱이 1초에 실제로 분석한 장면 수예요. 시작할 때 재서 고정해요. 카메라나 영상이 원래 가진 fps는 설정 탭 맨 아래에 따로 보여줘요.</li>
     <li><b>최소 30fps, 권장 60fps 이상.</b> 28fps 미만이거나 공을 5프레임 미만으로 잡으면 신뢰도 '낮음', 50fps 미만이거나 8프레임 미만이면 최대 '보통'으로 표시해요.</li>
     <li>밝은 곳일수록 fps가 잘 나와요. 아이폰 사파리는 보통 30fps, 안드로이드 크롬은 60fps가 되는 폰이 많아요.</li>
   </ul>
   <h3 id="hSlow">4. 슬로모션으로 더 정확하게</h3>
   <ul>
     <li>실시간 카메라는 브라우저 제한 때문에 슬로모션을 쓸 수 없어요.</li>
-    <li>폰 기본 카메라의 <b>슬로모션(120·240fps)</b>으로 같은 자리에서 찍은 뒤 '영상 파일'로 불러와요.</li>
-    <li>오른쪽 위 <b>배속</b>을 화면 왼쪽 위 fps가 <b>촬영 fps(120 또는 240)</b>와 같아지도록 골라요. 보통 240fps 영상은 8배, 120fps는 4배예요.</li>
+    <li>폰 기본 카메라의 <b>슬로모션(120·240fps)</b>으로 같은 자리에서 찍은 뒤 설정 탭의 '슬로모션 영상 불러오기'로 열어요.</li>
+    <li>거리 보정을 할 때 <b>영상 배속</b>도 골라요. 보통 240fps 영상은 8배, 120fps는 4배예요.</li>
     <li>영상 속 표시 2개로 따로 보정해야 해요. 영상 보정은 저장되지 않아요.</li>
   </ul>
   <h3 id="hRad">5. 스피드건과 비교하기</h3>
-  <ul><li>진짜 스피드건으로 동시에 재고, 기록 아래 줄을 펼쳐 <b>실제 스피드건 값(선택)</b> 칸에 값을 적으면 평균 차이와 95% 범위가 계산돼요. CSV에도 함께 들어가요.</li></ul>
+  <ul><li>진짜 스피드건으로 동시에 재고, 기록 탭에서 기록을 펼쳐 <b>실제 스피드건 값(선택)</b> 칸에 값을 적으면 평균 차이와 95% 범위가 계산돼요. CSV에도 함께 들어가요.</li></ul>
   <h3 id="hPt">6. 구종 추정</h3>
   <ul><li>옆에서 보이는 <b>구속과 위아래 변화</b>로 직구·체인지업·커브를 추정해요.</li>
-    <li>처음엔 구종을 정해 놓고 던지며 구종 버튼으로 태그하세요. 선수마다 구종별 5개가 쌓이면 그 선수 기준으로 비교해요. '구종 자동 추정'을 켜면 추정하고, 못 하면 이유를 알려줘요.</li>
+    <li>처음엔 구종을 정해 놓고 던지며 측정 화면의 '구종' 줄에서 고르세요. 선수마다 구종별 5개가 쌓이면 그 선수 기준으로 비교해요. '자동 추정'을 고르면 추정하고, 못 하면 이유를 알려줘요.</li>
     <li>좌우로 휘는 공은 옆에서 안 보여요. 슬라이더는 태그가 쌓여도 직구와 헷갈릴 수 있어요.</li></ul>
   <h3 id="hNum">7. 숫자 읽는 법</h3>
   <ul>
@@ -319,6 +297,7 @@ body.far .spd:not(.wait){font-size:clamp(120px,46vw,300px)}body.far .pt,body.far
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const cfg=Object.assign({p2c:7,mode:"release",unit:"kmh",sens:3,ball:"hard",theme:"dark",beep:true,voice:false,dbg:true,minKmh:15,maxKmh:180,player:"",pitch:""},LS.get("pbsg_cfg",{}));
+if(cfg.ui!==5){cfg.ui=5;cfg.dbg=false} // 첫 화면 단순화: 공 찾는 과정 표시는 기본으로 끔
 const saveCfg=()=>LS.set("pbsg_cfg",cfg);
 const ROI0={x0:.02,y0:.1,x1:.98,y1:.9};
 const TEST_CAL={ax:330/960,ay:480/540,bx:630/960,by:480/540,dist:3,dir:1}; // 샘플 영상 속 표시 2개(3m)
@@ -342,7 +321,7 @@ let lastT=null,fpsEst=0,dtEst=1/30,timeSrc=null,tsHist=[];
 let mode="run"; // run | cal | roi
 let recentDets=[],lastRes=null,lastResShowUntil=0;
 let audioCtx=null,wakeLock=null;
-let src="",slowF=1,runId=0,shakeHit=0,shakeN=[],lastShakeWarn=0,rotOff=false;
+let src="",slowF=1,runId=0,shakeHit=0,shakeN=[],lastShakeWarn=0,fpsLock=0,fpsT0=null,srcDt=[],prevMt=null,autoPaused=false;
 const W=window.__pb={results:[],frames:0,hist:()=>curHist()};
 const curHist=()=>src==="test"?testHist:liveHist;
 const saveHist=()=>{if(src!=="test")LS.set("pbsg_hist",liveHist)};
@@ -376,36 +355,32 @@ const whyOf=r=>qualWhy(r.err,r.rel,r.fps,r.n,r.part);
 const isRef=r=>!!r.part||whyOf(r)[0]===0;
 const qTag=r=>isRef(r)?`<span class="qtag qr">참고값</span>`+(whyOf(r)[0]===0?` <span class="qtag q0">신뢰도 낮음</span>`:""):`<span class="qtag q${whyOf(r)[0]}">신뢰도 ${QN[whyOf(r)[0]]}</span>`;
 const lblTxt=()=>bigMode()==="raw"?"중간 구간 평균":"릴리스 환산";
-function view(){const H=curHist();return cfg.player&&src!=="test"?H.filter(r=>r.player===cfg.player):H}
+let flt=cfg.player; // 기록 탭에서 볼 선수(지금 재는 선수와 따로)
+function view(){const H=curHist();return flt&&src!=="test"?H.filter(r=>r.player===flt):H}
 const valid=()=>view().filter(r=>!isRef(r));
-const openIds=new Set();let histTouch=0,pend=0;
-const typing=()=>document.activeElement?.matches?.("#hist input");
-const histHold=()=>performance.now()<histTouch||typing()||$("dlgPitch").open||document.body.classList.contains("mini");
+const openIds=new Set(),picks=new Set();let picking=false;
 function rowHtml(r){
-  const d=r.date?r.date.slice(5).replace("-","/"):"",tm=(r.time||new Date(r.ts).toLocaleTimeString("ko-KR",{hour12:false})).slice(0,5),t=src==="test",g=pitchInfo(r),w=whyOf(r)[1];
-  const meta=[t?"체험":r.pname||"선수 없음",`${d} ${tm}`,r.radar?`스피드건 ${+conv(r.radar).toFixed(1)}`:"",`${r.n}프레임`,r.fps?r.fps+"fps":""].filter(Boolean).join(" · ");
-  return`<li data-id="${esc(r.id)}"><div class="hr"><div class="hv"><span><b>${Math.round(shown(r))}</b> ${uName()}</span>${isRef(r)?"":`<span>±${errR(r)}</span>`}${qTag(r)}</div>
-<button data-act="tag" aria-label="구종 바꾸기, 지금 ${esc(g.chip)}">${esc(g.chip)}</button><button class="del" data-act="del" aria-label="이 기록 지우기">✕</button></div>
+  const d=r.date?r.date.slice(5).replace("-","/"):"",tm=(r.time||new Date(r.ts).toLocaleTimeString("ko-KR",{hour12:false})).slice(0,5),t=src==="test",g=pitchInfo(r),w=whyOf(r)[1],ref=isRef(r);
+  const meta=[g.c?g.chip:"구종 없음",t?"체험":r.pname||"선수 없음",`${d} ${tm}`,r.radar?`스피드건 ${+conv(r.radar).toFixed(1)}`:""].filter(Boolean).join(" · ");
+  return`<li data-id="${esc(r.id)}"><div class="hr"><div class="hv"><span><b${ref?' class="ref"':""}>${Math.round(shown(r))}</b> ${uName()}</span>${ref?"":`<span>±${errR(r)}</span>`}${qTag(r)}</div>
+${picking?`<label class="pk"><input type="checkbox" data-pick aria-label="이 기록 고르기"${picks.has(r.id)?" checked":""}></label>`:`<button class="del" data-act="del" aria-label="이 기록 지우기">✕</button>`}</div>
 <details${openIds.has(r.id)?" open":""}><summary><span>${esc(meta)}</span></summary><div class="hd">
-${w?`<p>${esc(w)}</p>`:""}${g.why?`<p>구종: ${esc(g.why)}</p>`:""}<p>${other(r)}</p><p>${zoneTxt(r)} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}${r.src==="file"?" · 영상 파일":""}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
+${w?`<p>${esc(w)}</p>`:""}${g.why?`<p>구종: ${esc(g.why)}</p>`:""}<p>${other(r)}</p><p>${zoneTxt(r)} · ${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}${r.src==="file"?" · 영상 파일":""}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
+<button data-act="tag">이 공의 구종 변경</button>
 ${t?"":`<label class="rad">실제 스피드건 값(선택)<input type="number" inputmode="decimal" min="0" step="0.1" data-radar value="${r.radar?+conv(r.radar).toFixed(1):""}" placeholder="${uName()}"></label>`}</div></details></li>`}
-function renderList(){pend=0;$("newB").hidden=true;const V=view();
-  $("hist").innerHTML=V.length?V.slice().reverse().slice(0,100).map(rowHtml).join(""):`<li class="empty">아직 기록이 없어요</li>`}
-// added: 새 공이 기록됐을 때. 목록을 만지는 중이면 행을 밀지 않고 알림만 띄운다
-function renderStats(added){
-  renderPitch();renderCmp();
+function renderStats(){
+  renderPitch();renderCmp();$("cmpD").hidden=$("cmp").hidden&&$("pcmp").hidden;
   $("unit").textContent=uName();
   const V=view(),A=valid(),v=A.map(shown),ref=V.length-A.length;
   $("sN").textContent=A.length;
   $("sAvg").textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):"-";
   $("sMax").textContent=v.length?Math.round(Math.max(...v)):"-";
-  $("statNote").textContent=`${lblTxt()} 기준${ref?` · 참고값 ${ref}개는 뺐어요`:""}`;
-  const pl=players.find(p=>p.id===cfg.player),t=src==="test";
-  $("histT").textContent=t?"체험 기록 (저장 안 됨)":`${pl?pl.name:"전체"} 기록`;
-  $("bClear").disabled=!V.length;$("whoNote").hidden=!(t&&cfg.player);
-  if(added===true&&histHold()){pend++;$("newB").textContent=`새 기록 ${pend}개 보기`;$("newB").hidden=false}else renderList();
+  $("statNote").textContent=`${lblTxt()} 기준${ref?` · 참고값 ${ref}개 제외`:""}`;
+  $("bClear").disabled=$("bPick").disabled=!V.length;$("whoNote").hidden=src!=="test";
+  document.body.classList.toggle("picking",picking);$("pickBar").hidden=!picking;$("bPick").parentNode.hidden=picking;
+  $("bPickOk").disabled=!picks.size;$("bPickOk").textContent=picks.size?`${picks.size}개 구종 고르기`:"기록을 고르세요";
+  $("hist").innerHTML=V.length?V.slice().reverse().slice(0,100).map(rowHtml).join(""):`<li class="empty">아직 기록이 없어요</li>`;
 }
-setInterval(()=>{if(pend&&!histHold())renderList()},700);
 //PITCH
 /* ===== 구종 추정: 구속 + 세로 변화. 직접 태그한 공이 쌓이면 그 선수 기준으로 비교 ===== */
 const LSE_MAX=1.3,okPitch=r=>r.eng===2&&r.lift!=null&&r.lse<=LSE_MAX;
@@ -428,7 +403,7 @@ function pitchInfo(r){
   if(src==="test")return{chip:"구종 없음",why:"회전 없는 합성 공이라 추정하지 않아요"};
   if(r.eng!==2)return{chip:"구종 고르기",why:"이전 버전으로 잰 기록이라 추정할 수 없어요"};
   const g=guessPitch(r,liveHist);return g.c?{chip:`${PTN[g.c]} 추정`,c:g.c}:{chip:"구종 고르기",why:g.why}}
-function renderPitch(){const b=$("pcmp"),V=liveHist.filter(r=>(!cfg.player||r.player===cfg.player)&&r.pitch&&r.pitch!=="OT"&&okPitch(r));let ok=0,n=0;
+function renderPitch(){const b=$("pcmp"),V=liveHist.filter(r=>(!flt||r.player===flt)&&r.pitch&&r.pitch!=="OT"&&okPitch(r));let ok=0,n=0;
   for(const r of V){const g=guessPitch(r,liveHist);if(g.c){n++;if(g.c===r.pitch)ok++}}
   b.hidden=src==="test"||n<5;if(!b.hidden)b.innerHTML=`<div>구종 추정 시험: 직접 태그한 공 ${V.length}개 중 ${n}개를 추정해 <b>${ok}개</b> 맞힘</div>`}
 // 진짜 스피드건 값과의 차이(새 엔진으로 잰 기록만)
@@ -438,22 +413,25 @@ function renderCmp(){const R=view().filter(r=>r.radar>0&&r.eng===2),V=R.filter(r
   b.innerHTML=`<div>스피드건과 비교 (${V.length}구${R.length>V.length?`, 참고값 ${R.length-V.length}구 제외`:""})</div>`+line("중간 구간 평균",r=>r.raw)+line("릴리스 환산",r=>r.rel)}
 const stateTxt=()=>!running?"측정 대기":mode!=="run"?"보정 중":!cal?"거리 보정 필요":"공을 기다리는 중";
 let shownRec=null;
+// 첫 화면에는 숫자 하나와 상태 한 줄만. 나머지 설명은 숫자를 누르면 시트로
 function showSpeed(rec,fresh){
-  shownRec=rec||null;const el=$("spd"),ref=rec&&isRef(rec);$("lbl").textContent=lblTxt()+(rec&&!fresh?" · 최근 기록":"");
-  for(const k of["unit","yak","why","basis","more"])$(k).hidden=!rec;$("lbl").hidden=!rec;
-  el.className="spd"+(rec?ref?" ref":"":" wait");
-  if(!rec){el.textContent=stateTxt();$("pm").textContent="";$("tags").innerHTML="";$("mini").textContent=stateTxt();return}
-  const g=pitchInfo(rec),w=whyOf(rec)[1],n=Math.round(shown(rec));
-  el.textContent=n;$("yak").textContent=ref?"참고":"약";$("pm").textContent=ref?"":`오차 ±${errR(rec)} ${uName()}`;
-  $("tags").innerHTML=qTag(rec)+(g.c?`<span class="pt">${esc(g.chip)}</span>`:"");
-  const why=[ref?"통계에서 뺀 값이에요":"",w,g.why?`구종: ${g.why}`:""].filter(Boolean);$("why").textContent=why.join(". ");$("why").hidden=!why.length;
-  $("basis").textContent=ref?"구간이나 장면이 부족해 ±를 표시하지 않아요":rec.eng===2?"± 근거: 추적 흔들림 + 보정점 탭 + 촬영 위치 1%":"± 근거: 이전 버전 계산 방식";
-  $("moreB").innerHTML=`<p>${other(rec)}</p><p>${zoneTxt(rec)} · ${rec.n}프레임 · ${rec.fps?`공을 잡을 때 ${rec.fps}fps`:"fps 기록 없음"} · 보정 ${rec.calDist?(+rec.calDist).toFixed(2)+"m":"?"}</p>${moveTxt(rec)?`<p>${moveTxt(rec)}</p>`:""}`;
-  $("mini").innerHTML=`<span>${ref?"참고":"약"}</span><b>${n}</b><span>${uName()}</span><span>${esc(g.c?g.chip:"")}</span>`;
-  $("sub").textContent="";
+  shownRec=rec||null;const el=$("spd"),ref=rec&&isRef(rec),sub=$("sub");$("unit").hidden=!rec;$("res").disabled=false;
+  el.className="spd"+(rec?ref?" ref":"":" wait");renderPt();
+  if(!rec){el.textContent=stateTxt();sub.textContent="";return}
+  el.textContent=Math.round(shown(rec));
+  sub.innerHTML=(ref?`<span class="qtag qr">참고값</span> <span class="n">통계 제외`:`${qTag(rec)} ±${errR(rec)} <span class="n">`)+`${fresh?"":" · 최근"} ›</span>`;
   if(fresh){void el.offsetWidth;el.classList.add("flash")}
 }
-function setSub(t){$("sub").textContent=t;if(!shownRec)showSpeed(null)}
+function openInfo(){const r=shownRec;if(!r){openHelp("hNum");return}
+  const g=pitchInfo(r),w=whyOf(r)[1],ref=isRef(r);
+  $("info").innerHTML=`<p><b>${Math.round(shown(r))} ${uName()}</b>${ref?"":` ±${errR(r)}`} ${qTag(r)}</p>${ref?"<p>구간이나 장면이 부족해 통계에서 뺀 값이에요.</p>":""}${w?`<p>${esc(w)}</p>`:""}
+<p>구종: ${esc(g.c?g.chip:g.why||"구종 없음")}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
+<details class="fold"><summary>± 오차 범위</summary><div><p>${ref?"참고값은 ±를 믿기 어려워 표시하지 않아요.":r.eng===2?"공 추적 흔들림, 보정점을 탭한 오차, 촬영 위치 차이 1%를 합친 추정 범위예요. 보정 간격을 잘못 잰 오차는 들어 있지 않아요.":"이전 버전 방식으로 계산한 값이에요."}</p></div></details>
+<details class="fold"><summary>릴리스 환산</summary><div><p>${other(r)}</p><p>큰 숫자는 화면 안 구간의 평균이에요. 릴리스 환산은 공기 저항만큼 더해 손을 떠난 직후 속도로 바꾼 값이에요.</p></div></details>
+<details class="fold"><summary>측정 정보</summary><div><p>${zoneTxt(r)}<br>${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""}<br>보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}</p></div></details>`;
+  $("dlgInfo").showModal()}
+$("res").onclick=openInfo;
+function setSub(t){if(shownRec)return;showSpeed(null);$("sub").innerHTML="";const n=document.createElement("span");n.className="n";n.textContent=t;$("sub").append(n)}
 function latest(){const A=valid(),V=view();return A[A.length-1]||V[V.length-1]||null}
 
 /* ===== 소리 ===== */
@@ -469,8 +447,8 @@ function askTwice(b,label,fn){if(b.classList.contains("ask")){b.classList.remove
   const old=b.textContent,w=b.style.width;b.classList.add("ask");b.style.width="auto";b.textContent=label;setTimeout(()=>{if(b.classList.contains("ask")){b.classList.remove("ask");b.textContent=old;b.style.width=w}},3500)}
 // 카메라가 있어야 하는 기능의 안내
 function need(what,cal1){
-  if(!running){toast(`${what} 카메라를 켠 뒤에 쓸 수 있어요`,"카메라 켜기",()=>startSrc("live"),7000);return false}
-  if(cal1&&!cal){toast("거리 보정을 먼저 해야 구속을 잴 수 있어요","보정하기",startCal,7000);return false}
+  if(!running){toast(`${what} 카메라를 시작한 뒤에 쓸 수 있어요`,"카메라 시작",begin,7000);return false}
+  if(cal1&&!cal){toast("거리 보정을 먼저 해야 구속을 잴 수 있어요","보정하기",()=>startCal(),7000);return false}
   return true}
 
 /* ===== 영상 소스: 실시간 카메라 / 샘플 체험 / 영상 파일 ===== */
@@ -484,8 +462,8 @@ function camErrMsg(e){
   if(n==="NotReadableError"||n==="TrackStartError"||n==="AbortError")return"다른 앱이 카메라를 쓰고 있어요. 카메라를 쓰는 앱을 닫고 다시 눌러주세요.";
   return"카메라를 켜지 못했어요. 페이지를 새로고침하거나 사파리·크롬으로 열어 다시 눌러주세요.";
 }
-function showErr(t){const e=$("startErr");e.textContent=t;e.hidden=!t;if(t){hideToast();setMini(false);$("panel").scrollTop=0;setSub("카메라를 켜지 못했어요. 위 안내를 확인해 주세요.")}}
-function resetRun(){runId++;softReset();SW=0;W.frames=0;procMs=0;PROC_W=640;shakeN=[]}
+function showErr(t){const e=$("startErr");e.textContent=t;e.hidden=!t;$("idleMsg").hidden=!!t;if(t){hideToast();showSpeed(shownRec);if(!shownRec)$("sub").textContent=""}}
+function resetRun(){runId++;softReset();SW=0;W.frames=0;fpsLock=0;fpsT0=null;srcDt=[];prevMt=null;autoPaused=false;procMs=0;PROC_W=640;shakeN=[]}
 function softReset(){gun.reset();liveTr=null;recentDets=[];lastRes=null;nFrames=0;lastT=null;fpsEst=0;dtEst=1/30;timeSrc=null;tsHist=[]}
 async function startSrc(kind,file){
   stopSrc();showErr("");
@@ -497,9 +475,9 @@ async function startSrc(kind,file){
       {width:{ideal:1280},height:{ideal:720},frameRate:{ideal:120}},
       {width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},
       {width:{ideal:1280},height:{ideal:720}},{}];
-    let err=null;const my=runId;$("bStart").disabled=true;$("bStart").textContent="권한 확인 중";setSub("카메라 권한을 묻는 창이 뜨면 '허용'을 눌러주세요.");
+    let err=null;const my=runId;$("bMain").disabled=true;$("bMain").textContent="권한 확인 중";setSub("권한 창에서 '허용'을 눌러주세요");
     for(const c of tries){try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({facingMode:{ideal:"environment"}},c)});break}catch(e){err=e;if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))break}}
-    $("bStart").disabled=false;$("bStart").textContent="카메라 켜기";
+    $("bMain").disabled=false;dock();if(!shownRec)showSpeed(null);
     if(my!==runId){stream?.getTracks().forEach(t=>t.stop());stream=null;return} // 기다리는 동안 다른 영상을 켬
     if(!stream){console.warn(err);showErr(camErrMsg(err));return}
     track=stream.getVideoTracks()[0];
@@ -517,25 +495,36 @@ async function startSrc(kind,file){
   roi=kind==="live"?liveRoi:Object.assign({},ROI0);
   try{await vid.play()}catch{}
   if(kind!=="live")vid.playbackRate=.5;  // 프레임을 빠짐없이 읽도록 천천히 재생(시각은 영상 시각으로 계산)
-  hideToast();resetRun();running=true;document.body.classList.remove("idle");setMini(false);$("panel").scrollTop=0;
-  $("idle").hidden=true;$("fpsB").hidden=false;$("testBan").hidden=kind!=="test";
-  const chip=$("srcChip");chip.hidden=false;
-  chip.innerHTML=(kind==="file"?`<select id="slowSel" aria-label="슬로모션 배속"><option value="1">1배 (일반)</option><option value="2">2배</option><option value="4">4배 (120fps)</option><option value="8">8배 (240fps)</option></select>`:"")+(kind==="live"?"":`<button id="bPlay" class="pri" hidden></button>`)+`<button id="bStop">${kind==="test"?"체험 끝내기":"끄기"}</button>`;
-  $("bStop").onclick=()=>stopSrc();
-  if($("slowSel"))$("slowSel").onchange=e=>{slowF=+e.target.value;softReset()};
-  if($("bPlay"))$("bPlay").onclick=replay;
+  hideToast();resetRun();running=true;document.body.classList.remove("idle");$("ptD").open=false;
+  $("idle").hidden=true;$("fpsB").hidden=false;$("fpsB").className="badge";$("fpsB").textContent="측정 fps 확인 중";
+  $("slowBox").hidden=kind!=="file";$("slowSel").value="1";dock();
   if(kind==="live"){try{wakeLock=await navigator.wakeLock?.request("screen")}catch{}}
   renderStats();showSpeed(null);
   if(!cal)startCal();
-  else setSub(kind==="test"?"0.5배속으로 한 바퀴 재생해요":"공을 던져보세요. 화면을 가로지르면 재요.");
-  if(kind==="file")toast("슬로모션 영상이면 오른쪽 위 배속을 골라 fps를 촬영 fps와 맞춰주세요",null,null,6000);
+  else setSub(kind==="test"?"합성 영상 · 기록은 저장 안 됨":"공을 던져보세요");
+  
   schedule();
 }
 // 샘플·영상 파일: 한 바퀴 돌면 멈추고, 기록을 만지면 잠깐 멈춘다
-function showPlay(t){const b=$("bPlay");if(b){b.hidden=!t;b.textContent=t||""}}
-function replay(){if(vid.ended){if(src==="test"){testHist=[];renderStats();showSpeed(null)}vid.currentTime=0;softReset()}showPlay("");setSub("");vid.play().catch(()=>{})}
-function holdClip(){if(!running||src==="live"||vid.paused||mode!=="run")return;vid.pause();showPlay("이어서 재생");toast("기록을 만지는 동안 영상을 멈췄어요","이어서 재생",replay,5000)}
-vid.addEventListener("ended",()=>{if(running&&src!=="live"){showPlay("다시 보기");setSub("영상이 끝났어요. 위의 '다시 보기'로 다시 잴 수 있어요.")}});
+function dock(){const m=$("bMain"),u=$("bSub"),end=running&&src!=="live"&&vid.ended;
+  m.textContent=!running?"카메라 시작":end?"다시 보기":vid.paused?(src==="live"?"이어서 측정":"이어서 재생"):"일시정지";
+  u.textContent=!running?"샘플 체험":src==="test"?"체험 끝내기":src==="file"?"영상 닫기":"카메라 끄기"}
+function replay(){if(vid.ended){if(src==="test"){testHist=[];renderStats()}vid.currentTime=0;showSpeed(null)}softReset();vid.play().catch(()=>{})}
+// 카메라 시작 전 단계: 등록한 선수가 있으면 누가 던지는지 먼저 고른다
+function begin(){setTab("M");if(!players.length)return startSrc("live");
+  $("whoList").innerHTML=players.map(p=>`<button data-w="${esc(p.id)}" class="${p.id===cfg.player?"on":""}">${esc(p.name)}</button>`).join("")+`<button data-w="" class="${cfg.player?"":"on"}">선수 없이 측정</button>`;$("dlgWho").showModal()}
+$("whoList").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;cfg.player=flt=b.dataset.w;saveCfg();renderWho();renderStats();$("dlgWho").close();startSrc("live")};
+$("bMain").onclick=()=>{if(!running)begin();else if(vid.ended||vid.paused)replay();else{vid.pause();softReset()}};
+$("bSub").onclick=()=>running?stopSrc():startSrc("test");
+for(const k of["play","pause","ended"])vid.addEventListener(k,()=>{dock();if(running&&!shownRec&&mode==="run"){showSpeed(null);if(vid.paused)$("spd").textContent=vid.ended?"영상 끝":"일시정지"}});
+/* ===== 탭: 다른 탭을 보는 동안에는 측정을 멈추고, 돌아오면 이어서 잰다 ===== */
+function setTab(t){const b=document.body;if(b.dataset.tab===t)return;
+  if(t!=="M"){if(mode!=="run")endMode();if(running&&!vid.paused&&!vid.ended){autoPaused=true;vid.pause();softReset()}}
+  b.dataset.tab=t;tabUi();picking=false;picks.clear();if(t==="R"){renderWho();renderStats()}if(t==="S")loadSet();
+  if(t==="M"&&autoPaused){autoPaused=false;if(running)replay()}}
+function tabUi(){for(const x of $("tabs").children){const on=x.dataset.t===document.body.dataset.tab;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1}}
+$("tabs").onclick=e=>{const x=e.target.closest("[data-t]");if(x)setTab(x.dataset.t)};
+$("tabs").onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(!d)return;const T=[...$("tabs").children],n=T[(T.findIndex(x=>x.dataset.t===document.body.dataset.tab)+d)%3];setTab(n.dataset.t);n.focus()};
 function stopSrc(){
   running=false;runId++;far(false);
   if(mode!=="run")endMode();
@@ -545,15 +534,18 @@ function stopSrc(){
   if(vid.getAttribute("src")){const u=vid.src;vid.removeAttribute("src");vid.load();if(u.startsWith("blob:"))URL.revokeObjectURL(u)}
   try{wakeLock?.release?.()}catch{}wakeLock=null;
   const was=src;src="";cal=liveCal;roi=liveRoi;
-  document.body.classList.add("idle");$("idle").hidden=false;$("fpsB").hidden=true;$("status").textContent="";$("srcChip").hidden=true;$("rot").hidden=true;$("testBan").hidden=true;
+  document.body.classList.add("idle");$("idle").hidden=false;$("fpsB").hidden=true;$("slowBox").hidden=true;
   octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);
   renderStats();showSpeed(latest());
-  if(was==="test")testHist=[];
+  if(was==="test"){testHist=[];openIds.clear();renderStats();showSpeed(latest())}
+  dock();
   if(was)toast(was==="test"?"체험을 끝냈어요. 체험 기록은 지웠어요":was==="file"?"영상을 닫았어요":"카메라를 껐어요");
 }
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&running&&src==="live"){try{wakeLock=await navigator.wakeLock?.request("screen")}catch{}}});
 function schedule(){
-  const id=runId,cb=(now,m)=>{if(id===runId)onFrame(now,m||{})};
+  const id=runId,cb=(now,m)=>{if(id!==runId)return;
+    if(m?.mediaTime!=null){if(prevMt!=null&&m.mediaTime>prevMt&&srcDt.length<60)srcDt.push(m.mediaTime-prevMt);prevMt=m.mediaTime}
+    onFrame(now,m||{})};
   if(vid.requestVideoFrameCallback)vid.requestVideoFrameCallback(cb);
   else{let last=-1;const f=now=>{if(id!==runId)return;if(vid.currentTime!==last){last=vid.currentTime;cb(now,{})}else requestAnimationFrame(f)};requestAnimationFrame(f)}
 }
@@ -765,7 +757,6 @@ function draw(t,dets){
   if(lastRes&&performance.now()<lastResShowUntil){
     const gc=lastRes.rev?"#94a3b8":"#22c55e";c.strokeStyle=gc;c.fillStyle=gc;c.lineWidth=3;c.beginPath();lastRes.pts.forEach((p,i)=>{const [x,y]=P(p[0],p[1]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
     lastRes.pts.forEach(p=>{const [x,y]=P(p[0],p[1]);c.beginPath();c.arc(x,y,3.5,0,7);c.fill()});
-    const [lx,ly]=P(lastRes.pts[lastRes.pts.length-1][0],lastRes.pts[lastRes.pts.length-1][1]);c.font="bold 18px system-ui";c.fillText(lastRes.rev?"반대 방향 · 기록 안 함":(lastRes.part||qual(lastRes.err,lastRes.rel,lastRes.fps,lastRes.n,lastRes.part)===0?"참고 ":"약 ")+Math.round(conv(bigMode()==="raw"?lastRes.raw:lastRes.rel))+" "+uName(),Math.min(lx+8,r.bw-170),Math.max(ly-10,20));
   }
   // 돋보기(점 옮길 때)
   if(drag&&drag.loupe&&vid.videoWidth){
@@ -777,15 +768,17 @@ function draw(t,dets){
   }
 }
 
+// 측정 fps = 실제로 분석한 장면 수(시작할 때 재서 고정). 원본 fps = 카메라·영상이 가진 장면 수
+function srcFps(){if(src==="live"){const f=track?.getSettings?.().frameRate;return f?Math.round(f):0}
+  if(srcDt.length<10)return 0;const a=[...srcDt].sort((x,y)=>x-y);return Math.round(slowF/a[a.length>>2])}
 function renderStatus(){
-  const s=mPerPx(),f=Math.round(fpsEst),b=$("fpsB");
-  if(f){const q=fpsEst<MIN_FPS?0:fpsEst<GOOD_FPS?1:2;b.className="badge q"+q;b.textContent=`${src==="live"?"지금":"영상"} ${fpsEst.toFixed(1)}fps · ${["부족 (28 이상 필요)","보통 (50 이상 권장)","좋음"][q]}`}
-  $("status").innerHTML=[`분석 ${PW}×${PH}`,`${procMs.toFixed(1)}ms`,...(s?[`가로 ${(s*PW).toFixed(1)}m`,`최고 약 ${Math.min(180,Math.round(f*s*PW*(roi.x1-roi.x0)/5.5*3.6))}km/h까지`]:["거리 보정 필요"]),...(src==="file"?[`배속 ${slowF}`]:[])].map(x=>`<span>${x}</span>`).join("");
-  const portrait=innerHeight>innerWidth,vPort=vid.videoHeight>vid.videoWidth,r=$("rot");
-  r.hidden=rotOff||mode!=="run"||!(portrait||vPort);
-  if(!r.hidden)r.textContent=(vPort&&src==="live"?"영상이 세로예요. 폰을 가로로 눕혀 주세요":"가로로 돌리면 더 정확해요")+"  ✕";
+  const s=mPerPx(),b=$("fpsB");
+  if(!fpsLock&&lastT!=null){if(!fpsT0||lastT<fpsT0[0])fpsT0=[lastT,W.frames];else if(W.frames-fpsT0[1]>=30){fpsLock=Math.round((W.frames-fpsT0[1])/(lastT-fpsT0[0]));
+    const q=fpsLock<MIN_FPS?0:fpsLock<GOOD_FPS?1:2;b.className="badge q"+q;b.textContent=`측정 ${fpsLock}fps`}}
+  const f=fpsLock||Math.round(fpsEst),o=srcFps();
+  $("status").innerHTML=[`측정 ${f||"-"}fps`,`${src==="live"?"카메라":"영상"} ${o||"?"}fps`,`분석 ${PW}×${PH}`,`${procMs.toFixed(1)}ms`,...(s?[`가로 ${(s*PW).toFixed(1)}m`,`최고 약 ${Math.min(180,Math.round(f*s*PW*(roi.x1-roi.x0)/5.5*3.6))}km/h까지`]:["거리 보정 필요"])].map(x=>`<span>${x}</span>`).join("");
+  if(!shownRec&&mode==="run"&&cal&&src==="live"&&vid.videoHeight>vid.videoWidth)setSub("폰을 가로로 눕혀 주세요");
 }
-$("rot").onclick=()=>{rotOff=true;$("rot").hidden=true};
 $("fpsB").onclick=()=>openHelp("hFps");
 
 /* ===== 보정 모드 ===== */
@@ -794,26 +787,27 @@ function toNorm(e){const b=ov.getBoundingClientRect(),r=vRect();return[Math.min(
 function bar(html){const b=$("bar");if(html==null){b.hidden=true;b.innerHTML="";return}b.hidden=false;b.innerHTML=html;b.scrollIntoView({block:"nearest"})}
 function startCal(){
   if(!need("거리 보정은"))return;
-  setMini(false);$("panel").scrollTop=0;mode="cal";gun.reset();if(src==="file")vid.pause();
+  setTab("M");document.body.classList.add("editing");mode="cal";gun.reset();if(src==="file")vid.pause();
   calTmp=cal?{a:[cal.ax,cal.ay],b:[cal.bx,cal.by]}:{};
   bar(`<span class="t" id="calT"></span><ul><li><b>구간은 길수록 정확해요</b> (3m 이상 권장)</li><li><b>공 높이에 맞춰</b> 보정하면 더 정확해요 (콘 위에 공·공 높이 막대)</li><li><b>폰이 움직이면 다시 보정</b>해요</li></ul><span style="display:flex;align-items:center;gap:6px">간격 <input type="number" id="iDist" step="0.01" min="0.3" max="30" inputmode="decimal" value="${cal?cal.dist:3}"> m</span><button id="bCalOk" class="pri">완료</button><button id="bCalNo" >취소</button>`);
+  if(src==="file")$("bar").insertBefore($("slowBox"),$("bar").children[2]);
   $("bCalOk").onclick=()=>{const d=+$("iDist").value;if(!calTmp.a||!calTmp.b){calMsg("두 점을 모두 찍어주세요");return}if(!(d>=.3&&d<=30)){calMsg("간격을 0.3~30m로 넣어주세요");return}
     cal={ax:calTmp.a[0],ay:calTmp.a[1],bx:calTmp.b[0],by:calTmp.b[1],dist:d,dir:Math.sign(calTmp.b[0]-calTmp.a[0])||0};
     if(src==="live"){liveCal=cal;LS.set("pbsg_cal",cal)}
-    endMode();showSpeed(null);setSub("보정을 마쳤어요. 새로 재는 공부터 적용되고 기존 기록은 그대로예요.");if(src==="file"){vid.currentTime=0;softReset()}
+    endMode();showSpeed(null);setSub("보정 완료. 공을 던져보세요");if(src==="file"){vid.currentTime=0;softReset()}
     if(d<3)toast("간격이 3m보다 짧으면 오차가 커져요. 가능하면 더 길게 잡아주세요",null,null,5000)};
-  $("bCalNo").onclick=()=>{endMode();if(!cal)setSub("보정을 해야 구속을 잴 수 있어요")};
+  $("bCalNo").onclick=()=>{endMode();if(!cal)setSub("설정 탭에서 보정할 수 있어요")};
   calMsg();showSpeed(null);setSub("거리 보정 중이에요");
 }
 function calMsg(err){const el=$("calT");if(!el)return;el.textContent=err||(!calTmp.a?"① 투구판 쪽 표시(A)를 탭하세요":!calTmp.b?"② 홈 쪽 표시(B)를 탭하세요":"점을 끌어 정확히 맞추고, 줄자로 잰 간격을 넣은 뒤 완료")}
 function startRoi(){
   if(!need("측정 구역은"))return;
-  setMini(false);$("panel").scrollTop=0;mode="roi";gun.reset();
+  setTab("M");document.body.classList.add("editing");mode="roi";gun.reset();
   bar(`<span class="t">노란 테두리의 변을 끌어 공이 지나가는 곳만 남기세요. 사람은 빼는 게 좋아요.</span><button id="bRoiRe" >초기화</button><button id="bRoiOk" class="pri">완료</button>`);
   $("bRoiOk").onclick=()=>{if(src==="live"){liveRoi=roi;LS.set("pbsg_roi",roi)}nFrames=0;endMode()};
   $("bRoiRe").onclick=()=>{roi=Object.assign({},ROI0)};
 }
-function endMode(){mode="run";if(!shownRec)showSpeed(null);bar(null);drag=null;gun.reset();liveTr=null;nFrames=0;if(src==="file"&&running)vid.play().catch(()=>{})}
+function endMode(){$("slowHome").append($("slowBox"));document.body.classList.remove("editing");mode="run";if(!shownRec)showSpeed(null);bar(null);drag=null;gun.reset();liveTr=null;nFrames=0;if(src==="file"&&running)vid.play().catch(()=>{})}
 ov.addEventListener("pointerdown",e=>{
   if(mode==="cal"){const p=toNorm(e),r=vRect();
     const near=k=>calTmp[k]&&Math.hypot((calTmp[k][0]-p[0])*r.w,(calTmp[k][1]-p[1])*r.h)<30;
@@ -831,11 +825,11 @@ const endDrag=()=>{drag=null};ov.addEventListener("pointerup",endDrag);ov.addEve
 (function idleDraw(){if(running&&vid.paused&&mode!=="run"&&PW)draw(0,[]);requestAnimationFrame(idleDraw)})();
 
 /* ===== 설정 ===== */
-function openSet(){
+function loadSet(){
   $("iP2C").value=cfg.p2c;$("iBall").value=cfg.ball;$("iSens").value=cfg.sens;$("sensV").textContent=`(${cfg.sens}/5)`;$("iBeep").checked=cfg.beep;$("iVoice").checked=cfg.voice;$("iDbg").checked=cfg.dbg;
   const seg=(id,k)=>{const el=$(id);el.querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===cfg[k]);b.onclick=()=>{cfg[k]=b.dataset.v;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));saveCfg();renderStats();showSpeed(shownRec)}})};
   if($("segMode"))seg("segMode","mode");seg("segUnit","unit");
-  $("dlgSet").showModal();
+  $("calS").textContent=liveCal?`${(+liveCal.dist).toFixed(2)}m`:"아직 안 함";
 }
 const TOC=[["hSetup","위치"],["hCal","보정"],["hFps","fps"],["hSlow","슬로모션"],["hRad","스피드건"],["hPt","구종"],["hNum","숫자"]];
 // 모든 시트: 고정 제목+닫기, 스크롤할 내용이 더 있으면 아래에 표시
@@ -854,49 +848,39 @@ for(const d of document.querySelectorAll("dialog")){
 }
 function goHelp(id){const b=$("dlgHelp").querySelector(".db");b.scrollTop+=$(id).getBoundingClientRect().top-b.getBoundingClientRect().top-8}
 function openHelp(id){const d=$("dlgHelp");if(!d.open)d.showModal();if(id)goHelp(id)}
-function theme(){const o=cfg.theme==="out";document.documentElement.dataset.theme=o?"out":"dark";$("bOut").setAttribute("aria-pressed",o);$("bOut").classList.toggle("on",o);document.querySelector("meta[name=theme-color]").content=o?"#ffffff":"#0b1220"}
+function theme(){const o=cfg.theme==="out";document.documentElement.dataset.theme=o?"out":"dark";$("bOut").setAttribute("aria-pressed",o);$("bOut").classList.toggle("on",o);$("outS").textContent=o?"켜짐":"꺼짐";document.querySelector("meta[name=theme-color]").content=o?"#ffffff":"#0b1220"}
 $("bOut").onclick=()=>{cfg.theme=cfg.theme==="out"?"dark":"out";saveCfg();theme()};theme();
-/* ===== 기록을 내려 볼 때 영상 접기 ===== */
-function setMini(on){const b=document.body,p=$("panel");if(b.classList.contains("mini")===on)return;
-  const h=$("stage").offsetHeight;b.classList.toggle("mini",on);const d=h-$("stage").offsetHeight;if(on)p.scrollTop-=d;else if(pend)renderList()}
-$("panel").addEventListener("scroll",()=>{const p=$("panel"),b=document.body;if(b.classList.contains("far")||mode!=="run"||innerWidth>innerHeight&&innerWidth>=640)return setMini(false);
-  const save=$("stage").offsetHeight-64;
-  if(!b.classList.contains("mini")){if(p.scrollTop>save+40&&p.scrollHeight-p.clientHeight>2*save+60)setMini(true)}else if(p.scrollTop<=2)setMini(false)},{passive:true});
-$("mini").onclick=()=>{setMini(false);$("panel").scrollTop=0};
-addEventListener("resize",()=>{if(innerWidth>innerHeight&&innerWidth>=640)setMini(false)});
+$("slowSel").onchange=e=>{slowF=+e.target.value;fpsLock=0;fpsT0=null;softReset()};
 $("iSens").oninput=e=>{cfg.sens=+e.target.value;$("sensV").textContent=`(${cfg.sens}/5)`;saveCfg()};
 $("iP2C").onchange=e=>{const v=+e.target.value;if(v>=0&&v<=25){cfg.p2c=v;saveCfg()}};
 $("iBall").onchange=e=>{cfg.ball=e.target.value;saveCfg()};
 $("iBeep").onchange=e=>{cfg.beep=e.target.checked;saveCfg()};
 $("iVoice").onchange=e=>{cfg.voice=e.target.checked;saveCfg();if(cfg.voice)say("")};
 $("iDbg").onchange=e=>{cfg.dbg=e.target.checked;saveCfg()};
-$("bSet").onclick=openSet;
 $("bHelp").onclick=()=>openHelp();
-$("bHelp2").onclick=()=>{$("dlgSet").close();openHelp()};
 const far=on=>{document.body.classList.toggle("far",on);try{on?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch{}};
-$("bFar").onclick=()=>{if(!need("크게 보기는",true))return;setMini(false);$("panel").scrollTop=0;far(true)};$("farX").onclick=()=>far(false);
+$("bFar").onclick=()=>{if(!need("크게 보기는",true))return;setTab("M");far(true)};$("farX").onclick=()=>far(false);
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("far")});
 $("bCal").onclick=startCal;
 $("bRoi").onclick=startRoi;
-$("bStart").onclick=()=>startSrc("live");
-$("bTest").onclick=()=>startSrc("test");
 $("bFile").onclick=()=>$("iFile").click();
-$("iFile").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)startSrc("file",f)};
+$("iFile").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f){setTab("M");startSrc("file",f)}};
 
 /* ===== 선수 · 구종 ===== */
+function renderPt(){const g=shownRec&&!cfg.pitch&&!isRef(shownRec)&&src!=="test"?pitchInfo(shownRec):null;$("ptS").textContent=`구종: ${cfg.pitch?PTN[cfg.pitch]:"자동 추정"}${g?.c?` · 방금 ${PTN[g.c]}`:""}`}
 function renderWho(){
   if(cfg.player&&!players.some(p=>p.id===cfg.player)){cfg.player="";saveCfg()}
-  $("pSel").innerHTML=`<option value="">전체 선수</option>`+players.map(p=>`<option value="${esc(p.id)}"${p.id===cfg.player?" selected":""}>${esc(p.name)}</option>`).join("");
-  $("ptChips").innerHTML=PT.map(([c,n])=>`<button data-pt="${c}" class="${cfg.pitch===c?"on":""}" aria-pressed="${cfg.pitch===c}">${n}</button>`).join("");
-  const a=!cfg.pitch;$("auto").setAttribute("aria-checked",a);$("auto").classList.toggle("on",a);$("auto").firstElementChild.textContent=a?"구종 자동 추정 켜짐":`구종 자동 추정 꺼짐 · ${PTN[cfg.pitch]}로 기록`;
+  if(flt&&!players.some(p=>p.id===flt))flt="";
+  $("pSel").innerHTML=`<option value="">전체 선수</option>`+players.map(p=>`<option value="${esc(p.id)}"${p.id===flt?" selected":""}>${esc(p.name)}</option>`).join("");
+  $("ptChips").innerHTML=[...PT,["","자동 추정"]].map(([c,n])=>`<button data-pt="${c}" class="${cfg.pitch===c?"on":""}" aria-pressed="${cfg.pitch===c}">${n}</button>`).join("");renderPt();
   $("plist").innerHTML=players.length?players.map(p=>`<li><span>${esc(p.name)}</span><button  data-pdel="${esc(p.id)}">삭제</button></li>`).join(""):`<li class="empty">등록한 선수가 없어요</li>`;
 }
-$("pSel").onchange=e=>{cfg.player=e.target.value;saveCfg();renderStats();showSpeed(latest())};
-$("ptChips").onclick=e=>{const b=e.target.closest("button[data-pt]");if(!b)return;cfg.pitch=lastPt=b.dataset.pt;saveCfg();renderWho()};
-let lastPt=cfg.pitch||"FF";$("auto").onclick=()=>{cfg.pitch=cfg.pitch?"":lastPt;saveCfg();renderWho()};
+$("pSel").onchange=e=>{flt=e.target.value;picks.clear();renderStats()};
+$("ptChips").onclick=e=>{const b=e.target.closest("button[data-pt]");if(!b)return;cfg.pitch=b.dataset.pt;saveCfg();renderWho();$("ptD").open=false};
+$("ptD").ontoggle=()=>{if($("ptD").open)$("ptD").scrollIntoView({block:"end"})};
 $("bPlayers").onclick=()=>{renderWho();$("dlgPlayers").showModal()};
 $("bPAdd").onclick=()=>{const n=$("iPName").value.trim();if(!n)return;if(players.some(p=>p.name===n)){toast("같은 이름이 이미 있어요");return}
-  const p={id:"p"+Date.now().toString(36),name:n};players.push(p);LS.set("pbsg_players",players);cfg.player=p.id;saveCfg();$("iPName").value="";renderWho();renderStats()};
+  const p={id:"p"+Date.now().toString(36),name:n};players.push(p);LS.set("pbsg_players",players);cfg.player=flt=p.id;saveCfg();$("iPName").value="";renderWho();renderStats()};
 $("iPName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("bPAdd").click()}};
 $("plist").onclick=e=>{const b=e.target.closest("button[data-pdel]");if(!b)return;const p=players.find(x=>x.id===b.dataset.pdel);if(!p)return;askTwice(b,"정말 삭제",()=>{const old=players;
   players=players.filter(x=>x!==p);LS.set("pbsg_players",players);renderWho();renderStats();$("dlgPlayers").close();
@@ -904,24 +888,25 @@ $("plist").onclick=e=>{const b=e.target.closest("button[data-pdel]");if(!b)retur
 
 $("hist").oninput=e=>{if(!e.target.matches("[data-radar]"))return;const r=curHist().find(r=>r.id===e.target.closest("li").dataset.id);if(!r)return;const v=+e.target.value;if(v>0)r.radar=+(cfg.unit==="mph"?v*1.609344:v).toFixed(2);else delete r.radar;saveHist();renderCmp()};
 /* ===== 기록 목록: 구종 바꾸기 · 개별 삭제 ===== */
-const touchHist=()=>{histTouch=performance.now()+4000;holdClip()};
-$("hist").addEventListener("pointerdown",touchHist);$("hist").addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))touchHist()});
-$("newB").onclick=renderList;
 $("hist").addEventListener("toggle",e=>{const id=e.target.closest("li")?.dataset.id;if(id)e.target.open?openIds.add(id):openIds.delete(id)},true);
-const refresh=r=>{saveHist();renderStats();if(shownRec===r)showSpeed(r)};
+function pitchMenu(R){if(!R.length)return;const same=new Set(R.map(r=>r.pitch||"")),cur=same.size===1?[...same][0]:null;
+  $("dlgPitchT").textContent=R.length>1?`공 ${R.length}개의 구종`:`${Math.round(shown(R[0]))} ${uName()} 공의 구종`;
+  $("pmenu").innerHTML=[...PT,["",src==="test"?"구종 없음":"자동 추정에 맡기기"]].map(([c,n])=>`<button data-set="${c}" class="${cur===c?"on":""}" aria-pressed="${cur===c}">${n}</button>`).join("");
+  const done=()=>{saveHist();renderStats();if(shownRec)showSpeed(shownRec)};
+  $("pmenu").onclick=ev=>{const m=ev.target.closest("[data-set]");if(!m)return;const old=R.map(r=>r.pitch||""),now=m.dataset.set;$("dlgPitch").close();picking=false;picks.clear();
+    R.forEach(r=>r.pitch=now);done();toast(`${R.length>1?`공 ${R.length}개, `:""}구종: ${now?PTN[now]:src==="test"?"없음":"자동 추정"}`,"되돌리기",()=>{R.forEach((r,k)=>r.pitch=old[k]);done()},6000)};
+  $("dlgPitch").showModal()}
+$("bPick").onclick=()=>{picking=true;renderStats()};$("bPickNo").onclick=()=>{picking=false;picks.clear();renderStats()};
+$("bPickOk").onclick=()=>pitchMenu(view().filter(r=>picks.has(r.id)));
+$("hist").onchange=e=>{if(!e.target.matches("[data-pick]"))return;const id=e.target.closest("li").dataset.id;e.target.checked?picks.add(id):picks.delete(id);$("bPickOk").disabled=!picks.size;$("bPickOk").textContent=picks.size?`${picks.size}개 구종 고르기`:"기록을 고르세요"};
 $("hist").onclick=e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;
-  const id=b.closest("li").dataset.id,H=curHist(),i=H.findIndex(r=>r.id===id);if(i<0)return;const r=H[i];
-  if(b.dataset.act==="tag"){
-    $("dlgPitchT").textContent=`${Math.round(shown(r))} ${uName()} 공의 구종`;
-    $("pmenu").innerHTML=[...PT,["",src==="test"?"구종 없음":"자동 추정에 맡기기"]].map(([c,n])=>`<button data-set="${c}" class="${(r.pitch||"")===c?"on":""}" aria-pressed="${(r.pitch||"")===c}">${n}</button>`).join("");
-    $("pmenu").onclick=ev=>{const m=ev.target.closest("[data-set]");if(!m)return;const old=r.pitch||"",now=m.dataset.set;$("dlgPitch").close();if(old===now)return;
-      r.pitch=now;refresh(r);toast(now?`구종을 ${PTN[now]}로 바꿨어요`:"구종 태그를 지웠어요","되돌리기",()=>{r.pitch=old;refresh(r)},6000)};
-    $("dlgPitch").showModal();return}
-  if(b.dataset.act==="del")askTwice(b,"삭제",()=>{const k=H.indexOf(r);if(k<0)return;H.splice(k,1);saveHist();renderStats();if(shownRec===r)showSpeed(latest());
+  const H=curHist(),r=H.find(x=>x.id===b.closest("li").dataset.id);if(!r)return;
+  if(b.dataset.act==="tag")return pitchMenu([r]);
+  askTwice(b,"삭제",()=>{const k=H.indexOf(r);if(k<0)return;H.splice(k,1);saveHist();renderStats();if(shownRec===r)showSpeed(latest());
     toast(`${Math.round(shown(r))} ${uName()} 기록을 지웠어요`,"되돌리기",()=>{H.splice(Math.min(k,H.length),0,r);saveHist();renderStats();showSpeed(latest())},6000)})
 };
-$("bClear").onclick=()=>{const n=view().length;if(n)askTwice($("bClear"),`${n}개 정말 지우기`,()=>{const V=view(),pl=players.find(p=>p.id===cfg.player),del=new Set(V);$("bClear").textContent="모두 지우기";
+$("bClear").onclick=()=>{const n=view().length;if(n)askTwice($("bClear"),`${n}개 정말 지우기`,()=>{const V=view(),pl=players.find(p=>p.id===flt),del=new Set(V);$("bClear").textContent="모두 지우기";
   if(src==="test")testHist=[];else{liveHist=liveHist.filter(r=>!del.has(r));saveHist()}renderStats();showSpeed(null);
   if(src!=="test")toast(`${pl?pl.name+" 선수의 ":""}기록 ${V.length}개를 지웠어요`,"되돌리기",()=>{liveHist=[...liveHist,...V].sort((a,b)=>a.ts-b.ts);saveHist();renderStats();showSpeed(latest())},10000)})};
 
@@ -937,7 +922,7 @@ $("bCsvCopy").onclick=async()=>{if(!liveHist.length){toast("내보낼 기록이 
 
 if(!RELEASE_VALIDATED)$("fMode").innerHTML=`<label>표시 방식</label><small>릴리스 환산은 레이더(스피드건) 동시 비교 검증 전이라, 중간 구간 평균을 크게 보여주고 환산값은 '검증 전 추정'으로 함께 보여줘요.</small>`;
 renderWho();renderStats();showSpeed(latest());
-if(!latest())setSub("카메라를 켜거나 '샘플로 체험'을 눌러보세요");
+tabUi();loadSet();dock();
 </script>
 </body>
 </html>
