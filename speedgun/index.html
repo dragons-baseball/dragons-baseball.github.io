@@ -9,8 +9,8 @@
 <meta name="claude:search" content="Play Ball live baseball speed gun in Korean. A side-on phone camera tracks a throw between two marks and shows km/h at once. Players, pitch types, throw log, slow-motion files, radar gun comparison, big-number view. Dark navy with sky blue.">
 <style>
 /* 토큰: 색·반경·테두리는 여기서만 정해요 */
-:root{--bg:#0a101c;--panel:#131d33;--field:#0c1528;--btn:#1d2a48;--line:#33456b;--bd:#7d93c4;--txt:#f6f9fd;--mut:#d5deee;--acc:#5ccbff;--sel:#38bdf8;--onsel:#04121f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--danger:#dc2626;--ref:#94a3b8;--hero:#050a14;--r:12px;--tap:48px;color-scheme:dark}
-:root[data-theme=out]{--bg:#fff;--panel:#f3f6fb;--field:#fff;--btn:#fff;--line:#98a4b8;--bd:#4b5a75;--txt:#000;--mut:#263042;--acc:#075985;--warn:#92400e;--ref:#64748b;--hero:#fff;color-scheme:light}
+:root{--bg:#0a101c;--panel:#131d33;--field:#0c1528;--btn:#1d2a48;--line:#33456b;--bd:#7d93c4;--txt:#f6f9fd;--mut:#d5deee;--acc:#5ccbff;--sel:#38bdf8;--onsel:#04121f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--danger:#dc2626;--ref:#a3b1c6;--hero:#050a14;--r:12px;--tap:48px;color-scheme:dark}
+:root[data-theme=out]{--bg:#fff;--panel:#f3f6fb;--field:#fff;--btn:#fff;--line:#98a4b8;--bd:#4b5a75;--txt:#000;--mut:#263042;--acc:#075985;--warn:#92400e;--ref:#5b687c;--hero:#fff;color-scheme:light}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word}
@@ -75,7 +75,16 @@ details[open]>summary::after{transform:rotate(-135deg)}
 #info{display:grid;gap:8px}#info>p{margin:0}
 .note{color:var(--mut);font-size:15px}
 /* 설정 목록 */
-.menu{display:grid;gap:8px}.menu button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.menu{display:grid;gap:8px}#paneS .menu{grid-template-columns:repeat(2,minmax(0,1fr))}#paneS{gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:5px}
+.tip{border:0;background:none;padding:2px 0;text-align:left;min-height:52px;line-height:1.35}.tip b,.tip>span{display:block}.tip b span{font-weight:400}
+.tip>span{color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tip u{color:var(--acc)}
+.ctl{width:166px;display:flex;gap:6px;align-items:center}.ctl input{flex:1}.ctl button{flex:1;padding:4px}
+.mo{grid-column:1/-1;color:var(--mut);font-size:15px;padding:2px 0 8px}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tg label{display:flex;align-items:center;gap:7px;min-height:var(--tap);font-size:15px;white-space:nowrap}.tg input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--sel)}
+.rs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rs b{font-size:48px;line-height:1.1;font-variant-numeric:tabular-nums}.rs.ref b{font-size:24px}.rs.ref,.gy{color:var(--ref)}.gy{font-size:16px;color:var(--ref)!important}
+.go{display:grid;gap:10px;justify-items:center;text-align:center;padding:36px 12px;color:var(--mut)}.go button{min-width:220px;min-height:60px}
+.menu button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .menu button small{color:var(--mut);flex:none}.menu button.on small{color:inherit}
 .pane h2{margin:10px 0 0;font-size:18px}.pane h2:first-child{margin-top:0}
 .who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -87,7 +96,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 /* 기록 */
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-#hist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px 0 10px}
+#hist li.go{background:none;border:0;padding:36px 12px}#hist li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px 0 10px}
 .hr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
 .hv{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.hv b{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
 .hv .qtag{padding:0 7px;font-size:15px}.hv b.ref{font-size:17px;color:var(--ref)}.pk{width:var(--tap);height:var(--tap);display:grid;place-items:center}.pk input{width:28px;height:28px;margin:0;accent-color:var(--sel)}.picking #hist li{border-color:var(--bd)}
@@ -103,7 +112,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 #bar ul{flex:1 1 100%;margin:0;padding-left:18px;font-size:15px;color:var(--mut)}
 #bar input{width:92px}
 #toast{position:fixed;left:12px;right:12px;margin:auto;bottom:calc(68px + env(safe-area-inset-bottom));z-index:20;width:fit-content;min-width:min(300px,calc(100vw - 24px));max-width:min(520px,calc(100vw - 24px));background:var(--panel);color:var(--txt);border:1.5px solid var(--bd);border-radius:var(--r);padding:10px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.45)}
-[data-tab=M]:not(.editing)>#toast{bottom:calc(144px + env(safe-area-inset-bottom))}dialog>#toast{bottom:16px}
+[data-tab=M]:not(.editing)>#toast{bottom:calc(206px + env(safe-area-inset-bottom))}dialog>#toast{bottom:16px}
 .toasting .pane{padding-bottom:100px}
 #toast span{flex:1 1 auto}#toast button{flex:0 0 auto;min-width:92px;white-space:nowrap}
 /* 시트 */
@@ -165,7 +174,7 @@ body.far #res{--big:min(46vw,38dvh)}body.far .stat1{font-size:26px}body.far .uni
       <button id="bPlayers">선수 관리</button>
     </div>
     <div class="note" id="whoNote" hidden>체험 기록이에요. 선수가 붙지 않고 저장되지 않아요.</div>
-    <div class="stats">
+    <div class="stats" id="stats">
       <div class="stat"><div class="k">개수</div><div class="v" id="sN">0</div></div>
       <div class="stat"><div class="k">평균</div><div class="v" id="sAvg">-</div></div>
       <div class="stat"><div class="k">최고</div><div class="v" id="sMax">-</div></div>
@@ -188,36 +197,15 @@ body.far #res{--big:min(46vw,38dvh)}body.far .stat1{font-size:26px}body.far .uni
     </div>
     <div id="slowHome"><div class="f" id="slowBox" hidden><label for="slowSel">영상 배속</label><select id="slowSel"><option value="1">1배 (일반)</option><option value="2">2배</option><option value="4">4배 (120fps)</option><option value="8">8배 (240fps)</option></select></div></div>
     <h2>측정 설정</h2>
-  <p class="note" style="margin:0">바꾼 값은 <b>새로 재는 공부터</b> 적용돼요. 이미 잰 구속은 다시 계산하지 않아요. 기존 기록에도 바로 반영되는 항목은 따로 적어 뒀어요.</p>
-  <div class="f" id="fMode"><label>큰 숫자로 보여줄 값</label>
-    <div class="seg" id="segMode"><button data-v="release">릴리스 환산</button><button data-v="raw">중간 구간 평균</button></div>
-    <small>두 값 모두 화면 안(투구판과 홈 사이 중간 구간)에서 잰 평균 속도로 계산해요. 릴리스 환산은 그 값에 공기 저항만큼을 더해 '손 떠난 직후' 속도(스피드건과 비슷)로 바꾼 추정값이에요.</small>
-  </div>
-  <div class="f">
-    <label for="iP2C">투구판 → 화면 가운데 거리 (m)</label>
-    <input type="number" id="iP2C" min="0" max="25" step="0.5" inputmode="decimal">
-    <small>릴리스 환산과 '측정 구간 위치' 표시에 써요. 1m 틀리면 환산값이 약 0.6% 달라져요. <span class="w">환산값은 새 측정부터, 기록의 "덜/더 떨어짐" cm 표시는 기존 기록도 함께 바뀌어요.</span></small>
-  </div>
-  <div class="f"><label>단위</label>
-    <div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
-    <small><span class="w">기존 기록에도 바로 반영돼요.</span> 표시만 바뀌고 저장된 값은 그대로예요.</small>
-  </div>
-  <div class="f"><label for="iSens">감도 <span id="sensV"></span></label>
-    <input type="range" id="iSens" min="1" max="5" step="1">
-    <small>공을 잘 못 잡으면 올리고, 엉뚱한 게 재지면 내려요. <span class="w">새 측정부터 적용돼요.</span></small>
-  </div>
-  <div class="f"><label for="iBall">공 종류</label><select id="iBall"><option value="hard">야구공</option><option value="tee">티볼공</option><option value="soft">소프트볼</option><option value="tennis">테니스공</option></select><small>공 크기로 사람 움직임을 걸러내요. <span class="w">새 측정부터 적용돼요.</span></small></div>
-  <label class="chk"><input type="checkbox" id="iBeep"> 잴 때 '띵' 소리</label>
-  <label class="chk"><input type="checkbox" id="iVoice"> 구속을 소리 내 읽기</label>
-  <label class="chk"><input type="checkbox" id="iDbg"> 공 찾는 과정 화면에 표시</label>
-  <div class="f"><label>기록 내보내기</label>
-    <small>선수·날짜·시각·구종이 함께 들어 있어 Play Ball AI 폼 분석 기록과 같은 날·같은 선수로 맞춰 볼 수 있어요.</small>
-    <div class="dlgbtn"><button id="bCsv">CSV 파일 저장</button><button id="bCsvCopy">CSV 복사</button></div>
-  </div>
-  
-
-    <h2>분석 정보</h2>
-    <div class="status" id="status" style="justify-content:flex-start"><span>측정을 시작하면 표시돼요</span></div>
+    <div class="f" id="fMode" hidden><div class="seg" id="segMode"><button data-v="release">릴리스 환산</button><button data-v="raw">중간 구간 평균</button></div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mAll"><b>적용 시점</b><span>새로 재는 공부터 · <u>자세히</u></span></button><div class="mo" id="mAll" hidden>이미 잰 구속은 다시 계산하지 않아요. 첫 화면의 큰 숫자는 화면 안 구간에서 잰 평균이고, 릴리스 환산은 실제 스피드건과 비교 검증하기 전이라 결과 상세에서만 보여줘요.</div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mP"><b>투구판까지 거리</b><span>릴리스 환산용 · <u>자세히</u></span></button><span class="ctl"><input type="number" id="iP2C" min="0" max="25" step="0.5" inputmode="decimal" aria-label="투구판에서 화면 가운데까지 거리(m)"> m</span><div class="mo" id="mP" hidden>투구판에서 화면 가운데까지의 거리예요. 1m 틀리면 환산값이 약 0.6% 달라져요. 환산값은 새 측정부터 바뀌고, 기록의 "덜/더 떨어짐" cm 표시는 기존 기록도 함께 바뀌어요.</div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mU"><b>단위</b><span>기존 기록도 바뀜 · <u>자세히</u></span></button><div class="seg ctl" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div><div class="mo" id="mU" hidden>표시만 바뀌고 저장된 값은 그대로예요.</div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mS"><b>감도 <span id="sensV"></span></b><span>새 측정부터 · <u>자세히</u></span></button><input class="ctl" type="range" id="iSens" min="1" max="5" step="1" aria-label="감도"><div class="mo" id="mS" hidden>공을 잘 못 잡으면 올리고, 엉뚱한 게 재지면 내려요.</div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mB"><b>공 종류</b><span>새 측정부터 · <u>자세히</u></span></button><select class="ctl" id="iBall" aria-label="공 종류"><option value="hard">야구공</option><option value="tee">티볼공</option><option value="soft">소프트볼</option><option value="tennis">테니스공</option></select><div class="mo" id="mB" hidden>공 크기로 사람 움직임을 걸러내요.</div></div>
+    <div class="tg"><label><input type="checkbox" id="iBeep">띵 소리</label><label><input type="checkbox" id="iVoice">읽어주기</label><label><input type="checkbox" id="iDbg">추적 점</label></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mC"><b>기록 내보내기</b><span>CSV · <u>자세히</u></span></button><span class="ctl"><button id="bCsv">저장</button><button id="bCsvCopy">복사</button></span><div class="mo" id="mC" hidden>선수·날짜·시각·구종이 함께 들어 있어 Play Ball AI 폼 분석 기록과 같은 날·같은 선수로 맞춰 볼 수 있어요.</div></div>
+    <div class="row"><button class="tip" aria-expanded="false" aria-controls="mI"><b>분석 정보</b><span>측정·원본 fps · <u>자세히</u></span></button><div class="mo" id="mI" hidden><div class="status" id="status" style="justify-content:flex-start"><span>측정을 시작하면 표시돼요</span></div></div></div>
   </main>
   <div id="dock"><button class="pri" id="bMain">카메라 시작</button><button id="bSub">샘플 체험</button></div>
   <nav id="tabs" role="tablist"><button role="tab" id="tM" data-t="M">측정</button><button role="tab" id="tR" data-t="R">기록</button><button role="tab" id="tS" data-t="S">설정</button></nav>
@@ -365,7 +353,7 @@ function rowHtml(r){
   return`<li data-id="${esc(r.id)}"><div class="hr"><div class="hv"><span><b${ref?' class="ref"':""}>${Math.round(shown(r))}</b> ${uName()}</span>${ref?"":`<span>±${errR(r)}</span>`}${qTag(r)}</div>
 ${picking?`<label class="pk"><input type="checkbox" data-pick aria-label="이 기록 고르기"${picks.has(r.id)?" checked":""}></label>`:`<button class="del" data-act="del" aria-label="이 기록 지우기">✕</button>`}</div>
 <details${openIds.has(r.id)?" open":""}><summary><span>${esc(meta)}</span></summary><div class="hd">
-${w?`<p>${esc(w)}</p>`:""}${g.why?`<p>구종: ${esc(g.why)}</p>`:""}<p>${other(r)}</p><p>${zoneTxt(r)} · ${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}${r.src==="file"?" · 영상 파일":""}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
+${w?`<p>${esc(w)}</p>`:""}${g.why?`<p>구종: ${esc(g.why)}</p>`:""}<p class="gy">릴리스 환산 약 ${Math.round(conv(r.rel))} ${uName()} (참고)</p><p>${zoneTxt(r)} · ${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}${r.src==="file"?" · 영상 파일":""}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
 <button data-act="tag">이 공의 구종 변경</button>
 ${t?"":`<label class="rad">실제 스피드건 값(선택)<input type="number" inputmode="decimal" min="0" step="0.1" data-radar value="${r.radar?+conv(r.radar).toFixed(1):""}" placeholder="${uName()}"></label>`}</div></details></li>`}
 function renderStats(){
@@ -379,7 +367,8 @@ function renderStats(){
   $("bClear").disabled=$("bPick").disabled=!V.length;$("whoNote").hidden=src!=="test";
   document.body.classList.toggle("picking",picking);$("pickBar").hidden=!picking;$("bPick").parentNode.hidden=picking;
   $("bPickOk").disabled=!picks.size;$("bPickOk").textContent=picks.size?`${picks.size}개 구종 고르기`:"기록을 고르세요";
-  $("hist").innerHTML=V.length?V.slice().reverse().slice(0,100).map(rowHtml).join(""):`<li class="empty">아직 기록이 없어요</li>`;
+  const none=!V.length;for(const k of["stats","statNote"])$(k).hidden=none;if(none)$("bPick").parentNode.hidden=$("pickBar").hidden=true;
+  $("hist").innerHTML=none?`<li class="go"><span>${flt&&curHist().length&&src!=="test"?"이 선수가 던진 기록이 없어요":"아직 잰 공이 없어요"}</span><button class="pri" data-go-m>측정하러 가기</button></li>`:V.slice().reverse().slice(0,100).map(rowHtml).join("");
 }
 //PITCH
 /* ===== 구종 추정: 구속 + 세로 변화. 직접 태그한 공이 쌓이면 그 선수 기준으로 비교 ===== */
@@ -424,11 +413,11 @@ function showSpeed(rec,fresh){
 }
 function openInfo(){const r=shownRec;if(!r){openHelp("hNum");return}
   const g=pitchInfo(r),w=whyOf(r)[1],ref=isRef(r);
-  $("info").innerHTML=`<p><b>${Math.round(shown(r))} ${uName()}</b>${ref?"":` ±${errR(r)}`} ${qTag(r)}</p>${ref?"<p>구간이나 장면이 부족해 통계에서 뺀 값이에요.</p>":""}${w?`<p>${esc(w)}</p>`:""}
-<p>구종: ${esc(g.c?g.chip:g.why||"구종 없음")}</p>${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}
-<details class="fold"><summary>± 오차 범위</summary><div><p>${ref?"참고값은 ±를 믿기 어려워 표시하지 않아요.":r.eng===2?"공 추적 흔들림, 보정점을 탭한 오차, 촬영 위치 차이 1%를 합친 추정 범위예요. 보정 간격을 잘못 잰 오차는 들어 있지 않아요.":"이전 버전 방식으로 계산한 값이에요."}</p></div></details>
-<details class="fold"><summary>릴리스 환산</summary><div><p>${other(r)}</p><p>큰 숫자는 화면 안 구간의 평균이에요. 릴리스 환산은 공기 저항만큼 더해 손을 떠난 직후 속도로 바꾼 값이에요.</p></div></details>
-<details class="fold"><summary>측정 정보</summary><div><p>${zoneTxt(r)}<br>${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""}<br>보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}</p></div></details>`;
+  $("info").innerHTML=`<div class="rs${ref?" ref":""}"><b>${Math.round(shown(r))}</b><span>${uName()}${ref?"":` · ±${errR(r)}`}</span>${qTag(r)}</div>
+<p class="note">${esc([w,`구종 ${g.c?g.chip:"판단 안 함"}`].filter(Boolean).join(" · "))}</p>
+${ref?`<details class="fold"><summary>참고값이란?</summary><div><p>공이 지나간 구간이나 장면이 부족해 정확하다고 보기 어려운 값이에요. 평균, 최고, 스피드건 비교에서 빼고 ±도 표시하지 않아요.</p></div></details>`:""}
+<details class="fold"><summary>릴리스 환산 (참고)</summary><div><p class="gy">약 ${Math.round(conv(r.rel))} ${uName()} · 검증 전 추정</p><p>공기 저항만큼 더해 손을 떠난 직후 속도로 바꾼 값이에요. 큰 숫자는 화면 안 구간의 평균이에요.</p></div></details>
+<details class="fold"><summary>± 오차, 구종, 측정 정보</summary><div><p>${r.eng===2?"±는 공 추적 흔들림, 보정점을 탭한 오차, 촬영 위치 차이 1%를 합친 추정 범위예요. 보정 간격을 잘못 잰 오차는 들어 있지 않아요.":"±는 이전 버전 방식으로 계산한 값이에요."}</p>${g.why?`<p>구종: ${esc(g.why)}</p>`:""}${moveTxt(r)?`<p>${moveTxt(r)}</p>`:""}<p>${zoneTxt(r)} · ${r.n}프레임${r.fps?` · 측정 ${r.fps}fps`:""} · 보정 ${r.calDist?(+r.calDist).toFixed(2)+"m":"기록 없음"}</p></div></details>`;
   $("dlgInfo").showModal()}
 $("res").onclick=openInfo;
 function setSub(t){if(shownRec)return;showSpeed(null);$("sub").innerHTML="";const n=document.createElement("span");n.className="n";n.textContent=t;$("sub").append(n)}
@@ -464,7 +453,7 @@ function camErrMsg(e){
 }
 function showErr(t){const e=$("startErr");e.textContent=t;e.hidden=!t;$("idleMsg").hidden=!!t;if(t){hideToast();showSpeed(shownRec);if(!shownRec)$("sub").textContent=""}}
 function resetRun(){runId++;softReset();SW=0;W.frames=0;fpsLock=0;fpsT0=null;srcDt=[];prevMt=null;autoPaused=false;procMs=0;PROC_W=640;shakeN=[]}
-function softReset(){gun.reset();liveTr=null;recentDets=[];lastRes=null;nFrames=0;lastT=null;fpsEst=0;dtEst=1/30;timeSrc=null;tsHist=[]}
+function softReset(){Object.assign(gun,makeGun());liveTr=null;recentDets=[];lastRes=null;nFrames=0;lastT=null;fpsEst=0;dtEst=1/30;timeSrc=null;tsHist=[]}
 async function startSrc(kind,file){
   stopSrc();showErr("");
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch{}
@@ -516,7 +505,7 @@ function begin(){setTab("M");if(!players.length)return startSrc("live");
 $("whoList").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;cfg.player=flt=b.dataset.w;saveCfg();renderWho();renderStats();$("dlgWho").close();startSrc("live")};
 $("bMain").onclick=()=>{if(!running)begin();else if(vid.ended||vid.paused)replay();else{vid.pause();softReset()}};
 $("bSub").onclick=()=>running?stopSrc():startSrc("test");
-for(const k of["play","pause","ended"])vid.addEventListener(k,()=>{dock();if(running&&!shownRec&&mode==="run"){showSpeed(null);if(vid.paused)$("spd").textContent=vid.ended?"영상 끝":"일시정지"}});
+for(const k of["play","pause","ended"])vid.addEventListener(k,()=>{dock();if(k==="ended")$("ptD").open=false;if(running&&!shownRec&&mode==="run"){showSpeed(null);if(vid.paused)$("spd").textContent=vid.ended?"영상 끝":"일시정지"}});
 /* ===== 탭: 다른 탭을 보는 동안에는 측정을 멈추고, 돌아오면 이어서 잰다 ===== */
 function setTab(t){const b=document.body;if(b.dataset.tab===t)return;
   if(t!=="M"){if(mode!=="run")endMode();if(running&&!vid.paused&&!vid.ended){autoPaused=true;vid.pause();softReset()}}
@@ -534,7 +523,7 @@ function stopSrc(){
   if(vid.getAttribute("src")){const u=vid.src;vid.removeAttribute("src");vid.load();if(u.startsWith("blob:"))URL.revokeObjectURL(u)}
   try{wakeLock?.release?.()}catch{}wakeLock=null;
   const was=src;src="";cal=liveCal;roi=liveRoi;
-  document.body.classList.add("idle");$("idle").hidden=false;$("fpsB").hidden=true;$("slowBox").hidden=true;
+  $("ptD").open=false;document.body.classList.add("idle");$("idle").hidden=false;$("fpsB").hidden=true;$("slowBox").hidden=true;
   octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);
   renderStats();showSpeed(latest());
   if(was==="test"){testHist=[];openIds.clear();renderStats();showSpeed(latest())}
@@ -737,18 +726,21 @@ function draw(t,dets){
   const N=(nx,ny)=>[r.x+nx*r.w,r.y+ny*r.h],P=(px,py)=>[r.x+px/PW*r.w,r.y+py/PH*r.h];
   // 측정 구역 밖 어둡게
   const [rx0,ry0]=N(roi.x0,roi.y0),[rx1,ry1]=N(roi.x1,roi.y1);
-  c.fillStyle="rgba(0,0,0,.38)";c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.rect(rx0,ry0,rx1-rx0,ry1-ry0);c.fill("evenodd");
-  c.strokeStyle=mode==="roi"?"#facc15":"rgba(56,189,248,.7)";c.lineWidth=mode==="roi"?3:1.5;c.setLineDash(mode==="roi"?[]:[6,6]);c.strokeRect(rx0,ry0,rx1-rx0,ry1-ry0);c.setLineDash([]);
+  const quiet=mode==="run";
+  c.fillStyle=quiet?"rgba(0,0,0,.2)":"rgba(0,0,0,.38)";c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.rect(rx0,ry0,rx1-rx0,ry1-ry0);c.fill("evenodd");
+  c.strokeStyle=mode==="roi"?"#facc15":"rgba(56,189,248,.25)";c.lineWidth=mode==="roi"?3:1.5;c.setLineDash(mode==="roi"?[]:[6,6]);c.strokeRect(rx0,ry0,rx1-rx0,ry1-ry0);c.setLineDash([]);
   // 보정선
   if(cal||(mode==="cal"&&calTmp.a)){
     const cc=mode==="cal"?calTmp:{a:[cal.ax,cal.ay],b:[cal.bx,cal.by]};
+    c.globalAlpha=quiet?.35:1;
     const pts=[cc.a,cc.b].filter(Boolean).map(p=>N(p[0],p[1]));
     if(pts.length===2){c.strokeStyle="#22c55e";c.lineWidth=2.5;c.beginPath();c.moveTo(...pts[0]);c.lineTo(...pts[1]);c.stroke();
-      const d=mode==="cal"?+$("iDist")?.value||0:cal.dist;c.fillStyle="#22c55e";c.font="bold 14px system-ui";c.fillText(d?d.toFixed(2)+"m":"",(pts[0][0]+pts[1][0])/2+6,(pts[0][1]+pts[1][1])/2-8)}
+      const d=mode==="cal"?+$("iDist")?.value||0:cal.dist;c.fillStyle="#22c55e";c.font="bold 14px system-ui";if(!quiet)c.fillText(d?d.toFixed(2)+"m":"",(pts[0][0]+pts[1][0])/2+6,(pts[0][1]+pts[1][1])/2-8)}
     c.strokeStyle="rgba(34,197,94,.75)";c.lineWidth=2;for(const p of pts){c.beginPath();c.moveTo(p[0],ry0);c.lineTo(p[0],ry1);c.stroke()}
     pts.forEach((p,i)=>{c.fillStyle="#22c55e";c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],mode==="cal"?9:5,0,7);c.fill();c.stroke();
       if(mode==="cal"){c.fillStyle="#04121f";c.font="bold 11px system-ui";c.textAlign="center";c.fillText(i?"B":"A",p[0],p[1]+4);c.textAlign="left"}});
   }
+  c.globalAlpha=1;
   // 디버그: 찾은 움직임
   if(cfg.dbg&&mode==="run"){
     c.fillStyle="rgba(250,204,21,.8)";for(const d of recentDets){const [x,y]=P(d.x,d.y);c.fillRect(x-1.5,y-1.5,3,3)}
@@ -900,6 +892,7 @@ $("bPick").onclick=()=>{picking=true;renderStats()};$("bPickNo").onclick=()=>{pi
 $("bPickOk").onclick=()=>pitchMenu(view().filter(r=>picks.has(r.id)));
 $("hist").onchange=e=>{if(!e.target.matches("[data-pick]"))return;const id=e.target.closest("li").dataset.id;e.target.checked?picks.add(id):picks.delete(id);$("bPickOk").disabled=!picks.size;$("bPickOk").textContent=picks.size?`${picks.size}개 구종 고르기`:"기록을 고르세요"};
 $("hist").onclick=e=>{
+  if(e.target.closest("[data-go-m]"))return setTab("M");
   const b=e.target.closest("button[data-act]");if(!b)return;
   const H=curHist(),r=H.find(x=>x.id===b.closest("li").dataset.id);if(!r)return;
   if(b.dataset.act==="tag")return pitchMenu([r]);
@@ -920,7 +913,8 @@ function csvText(){
 $("bCsv").onclick=()=>{if(!liveHist.length){toast("내보낼 기록이 없어요");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv;charset=utf-8"}));a.download=`speedgun-${dStr(new Date())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $("bCsvCopy").onclick=async()=>{if(!liveHist.length){toast("내보낼 기록이 없어요");return}try{await navigator.clipboard.writeText(csvText().slice(1));toast("CSV를 복사했어요")}catch{toast("복사하지 못했어요. 'CSV 파일 저장'을 써주세요")}};
 
-if(!RELEASE_VALIDATED)$("fMode").innerHTML=`<label>표시 방식</label><small>릴리스 환산은 레이더(스피드건) 동시 비교 검증 전이라, 중간 구간 평균을 크게 보여주고 환산값은 '검증 전 추정'으로 함께 보여줘요.</small>`;
+$("fMode").hidden=!RELEASE_VALIDATED;
+$("paneS").addEventListener("click",e=>{const b=e.target.closest(".tip");if(!b)return;const m=$(b.getAttribute("aria-controls"));m.hidden=!m.hidden;b.setAttribute("aria-expanded",!m.hidden);b.querySelector("u").textContent=m.hidden?"자세히":"접기"});
 renderWho();renderStats();showSpeed(latest());
 tabUi();loadSet();dock();
 </script>
